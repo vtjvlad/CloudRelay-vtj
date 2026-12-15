@@ -14,19 +14,21 @@ struct Stats: Decodable {
 struct Sample: Identifiable { let id = UUID(); let date = Date(); let speed: Double }
 func volume(_ n: Int64) -> String { ByteCountFormatter.string(fromByteCount: n, countStyle: .file) }
 func rate(_ n: Double) -> String { volume(Int64(max(0, min(n.isFinite ? n : 0, 1e15)))) + "/s" }
-struct QueueJob: Identifiable { let id = UUID(); let source: String; let destination: String; let operation: String; let threads: Int; let checkers: Int; let dry: Bool; let host: String }
-struct CloudEntry: Decodable, Identifiable { let Name: String; let Path: String; let IsDir: Bool; let Size: Int64; var id: String { Path } }
+struct QueueJob: Identifiable { let id = UUID(); let source: String; let destination: String; let operation: String; let threads: Int; let checkers: Int; let dry: Bool; let host: String; let extra: [String] }
+struct CloudEntry: Decodable, Identifiable { var ModTime: String?; var MimeType: String?; let Name: String; let Path: String; let IsDir: Bool; let Size: Int64; var id: String { Path } }
 @MainActor final class Model: ObservableObject {
     @Published var binary = ["/opt/homebrew/bin/rclone", "/usr/local/bin/rclone", "/opt/local/bin/rclone"].first { FileManager.default.isExecutableFile(atPath: $0) } ?? "/opt/homebrew/bin/rclone"
     @Published var source = ""; @Published var destination = "gdrive:Upload"; @Published var threads = 8; @Published var checkers = 16
     @Published var remotes: [String] = []; @Published var stats = Stats(); @Published var samples: [Sample] = []; @Published var status = "Ready"; @Published var running = false; @Published var logPath = ""; @Published var logs = ""
     @Published var dryRun = false
+    @Published var extraFlags = ""
+    @Published var excludes = ""
     @Published var operation = "copy"; @Published var queue: [QueueJob] = []; @Published var autoQueue = true
     @Published var host = ""; @Published var paused = false; @Published var limit = "off"
     @Published var browsePath = "gdrive:"; @Published var entries: [CloudEntry] = []; @Published var browseStatus = ""
     private var activeHost = ""
-    func enqueue() { guard !source.isEmpty, !destination.isEmpty, source != destination else { return }; queue.append(QueueJob(source: source, destination: destination, operation: operation, threads: threads, checkers: checkers, dry: dryRun, host: host)) }
-    func next() { guard !running, !queue.isEmpty else { return }; let j = queue.removeFirst(); source = j.source; destination = j.destination; operation = j.operation; threads = j.threads; checkers = j.checkers; dryRun = j.dry; host = j.host; start() }
+    func enqueue() { guard let extra = transferArguments() else { return }; guard !source.isEmpty, !destination.isEmpty, source != destination else { return }; queue.append(QueueJob(source: source, destination: destination, operation: operation, threads: threads, checkers: checkers, dry: dryRun, host: host, extra: extra)) }
+    func next() { guard !running, !queue.isEmpty else { return }; let j = queue.removeFirst(); source = j.source; destination = j.destination; operation = j.operation; threads = j.threads; checkers = j.checkers; dryRun = j.dry; host = j.host; start(extraOverride: j.extra) }
     func shellQuote(_ x: String) -> String { "'" + x.replacingOccurrences(of: "'", with: "'\\''") + "'" }
     func configure(_ p: Process, _ args: [String], host: String, port: Int? = nil) {
         if host.isEmpty { p.executableURL = URL(fileURLWithPath: binary); p.arguments = args }
@@ -43,7 +45,8 @@ struct CloudEntry: Decodable, Identifiable { let Name: String; let Path: String;
         let p = Process(); let pipe = Pipe(); configure(p, ["listremotes"], host: host); p.standardOutput = pipe; p.standardError = FileHandle.nullDevice
         do { try p.run(); Task.detached { let data = pipe.fileHandleForReading.readDataToEndOfFile(); p.waitUntilExit(); let result = String(decoding: data, as: UTF8.self).split(whereSeparator: \.isNewline).map(String.init); await MainActor.run { self.remotes = result; if p.terminationStatus != 0 { self.status = "Could not list remotes" } } } } catch { status = error.localizedDescription }
     }
-    func start() {
+    func start(extraOverride: [String]? = nil) {
+        guard let extra = extraOverride ?? transferArguments() else { return }
         guard !running, !source.isEmpty, !destination.isEmpty else { return }
         guard source != destination else { status = "Source and destination must differ"; return }
         let p = Process(); let port = Int.random(in: 20000...59000); token = UUID().uuidString; endpoint = URL(string: "http://127.0.0.1:\(port)/core/stats")
@@ -51,7 +54,7 @@ struct CloudEntry: Decodable, Identifiable { let Name: String; let Path: String;
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
             let file = folder.appendingPathComponent(UUID().uuidString + ".log"); guard FileManager.default.createFile(atPath: file.path, contents: nil, attributes: [.posixPermissions: 0o600]) else { throw CocoaError(.fileWriteUnknown) }; let handle = try FileHandle(forWritingTo: file); logPath = file.path
-            activeHost = host; paused = false; configure(p, [operation, "--transfers", String(threads), "--checkers", String(checkers), "--retries", "10", "--stats", "0", "--log-level", "INFO", "--rc", "--rc-addr", "127.0.0.1:\(port)", "--rc-user", "monitor", "--rc-pass", token] + (dryRun ? ["--dry-run"] : []) + ["--", source, destination], host: host, port: port)
+            activeHost = host; paused = false; configure(p, [operation, "--transfers", String(threads), "--checkers", String(checkers), "--retries", "10", "--stats", "0", "--log-level", "INFO", "--rc", "--rc-addr", "127.0.0.1:\(port)", "--rc-user", "monitor", "--rc-pass", token] + (dryRun ? ["--dry-run"] : []) + extra + ["--", source, destination], host: host, port: port)
             p.standardOutput = handle; p.standardError = handle; stats = Stats(); samples = []; logs = ""; stopped = false
             p.terminationHandler = { [weak self] proc in let code = proc.terminationStatus; try? handle.close(); Task { @MainActor in guard let self = self, self.process === proc else { return }; self.polling?.cancel(); self.running = false; self.status = self.stopped ? "Stopped" : (code == 0 ? "Completed" : "Failed (\(code)) — see log"); self.readLog(); self.process = nil; self.paused = false; if code == 0 && !self.stopped && self.autoQueue { self.next() } } }
             try p.run(); process = p; running = true; status = dryRun ? "Dry run" : "Transferring"

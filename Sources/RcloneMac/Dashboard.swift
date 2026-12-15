@@ -193,6 +193,7 @@ private struct Meter: View {
                     if m.operation != "copy" && !m.dryRun { Label("\(m.operation == "sync" ? "Sync can delete destination files." : "Move can delete source files.")", systemImage: "exclamationmark.triangle.fill").font(.caption).foregroundStyle(.orange) }
                 }.disabled(m.running)
             }
+            Surface { ArgumentEditor(m: m) }
             progressView
             activeFiles
         }
@@ -272,22 +273,7 @@ private struct Meter: View {
         }
     }
     private var explorerView: some View {
-        Surface {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack { heading("Storage browser", icon: "folder", subtitle: "\(m.host.isEmpty ? "LOCAL ENGINE" : "REMOTE ENGINE")"); Spacer(); Button { m.browse() } label: { Label("Refresh", systemImage: "arrow.clockwise") }.buttonStyle(RelayButton()) }
-                HStack { Button { m.parent() } label: { Image(systemName: "arrow.up") }.buttonStyle(RelayButton()).help("Parent folder"); Menu("Cloud") { ForEach(m.remotes, id: \.self) { r in Button(r) { m.browsePath = r; m.browse() } } }; TextField("remote:path", text: $m.browsePath).textFieldStyle(.roundedBorder).onSubmit { m.browse() }; Button("Open") { m.browse() }.buttonStyle(RelayButton(prominent: true)) }
-                HStack { Text(m.browseStatus.isEmpty ? "Choose a remote and open a folder." : m.browseStatus).font(.caption).foregroundStyle(.secondary); Spacer(); Button("Use folder as destination") { m.destination = m.browsePath; section = "Transfer" }.buttonStyle(RelayButton()).disabled(m.running) }
-                if m.entries.isEmpty { emptyState("No items to display", icon: "folder", detail: "Open a remote to see its files and folders.") }
-                ForEach(m.entries) { e in
-                    HStack(spacing: 12) {
-                        fileIcon(e.Name, directory: e.IsDir)
-                        Button(e.Name) { if e.IsDir { m.browsePath = m.child(e); m.browse() } }.buttonStyle(.plain).lineLimit(1)
-                        Spacer(); if !e.IsDir { Text(volume(e.Size)).font(.caption.monospacedDigit()).foregroundStyle(.secondary) }
-                        Button("Source") { m.source = m.child(e); section = "Transfer" }.buttonStyle(RelayButton()).disabled(m.running)
-                    }.padding(9).background(Color.primary.opacity(0.035), in: RoundedRectangle(cornerRadius: 9))
-                }
-            }
-        }
+        Surface { CloudBrowser(m: m, onTransfer: { section = "Transfer" }) }
     }
     private var logView: some View {
         Surface {

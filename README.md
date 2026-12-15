@@ -16,3 +16,5 @@ Pause uses SIGSTOP/SIGCONT locally only: long pauses may cause network timeouts.
 - Engine.swift is the exact unchanged engine/model portion of the v0.2 release. App icon and bundle identifier are unchanged. No changes to rclone configuration or rclone-tui.
 - Extract this release into its own folder to retain the earlier source/build. Building in this folder does not install or overwrite an app in /Applications.
 - Validation: Swift parser, package manifest, shell syntax, archive integrity and byte-for-byte comparison of engine, icon and package manifest. No macOS SDK available in Linux, so SwiftUI type-checking, visual rendering, and live cloud operation remain unverified.
+
+[rclone-tui/](rclone-tui/rclone-tui.md)

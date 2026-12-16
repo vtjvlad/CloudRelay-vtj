@@ -1,86 +1,507 @@
 import SwiftUI
-import AppKit
-import Foundation
+import QuickLook
 
 @MainActor struct CloudBrowser: View {
     @ObservedObject var m: Model
+    @ObservedObject var browser: ExplorerState
     let onTransfer: () -> Void
-    @State private var path = "gdrive:"
-    @State private var query = ""
-    @State private var entries: [CloudEntry] = []
-    @State private var selection: Set<String> = []
-    @State private var history: [String] = []
-    @State private var forward: [String] = []
+    @AppStorage("explorer.tiles") private var tiles = false
+    @AppStorage("explorer.iconSize") private var iconSize = 104.0
     @State private var sort = "Name"
     @State private var descending = false
-    @State private var tiles = false
-    @State private var busy = false
-    @State private var message = "Choose a cloud"
+    @State private var locations = true
+    @State private var showConnection = false
+    @State private var draftHost = ""
     @State private var name = ""
-    @State private var action = ""
+    @State private var pending: [CloudEntry] = []
     @State private var prompt = false
     @State private var confirm = false
-    @State private var pending: [CloudEntry] = []
-    @State private var shownPath = ""
-    @State private var shownHost = ""
-    private var ready: Bool { !busy && path == shownPath && m.host == shownHost }
-    private var chosen: [CloudEntry] { entries.filter { selection.contains($0.id) } }
+    @FocusState private var editing: Bool
+
+    private var io: ExplorerIO { m.connection }
+    private var folder: String { browser.folder }
+    private var writable: Bool { browser.ready && !browser.busy && !m.running }
+    private var selected: [CloudEntry] { browser.entries.filter { browser.selection.contains($0.id) } }
     private var visible: [CloudEntry] {
-        entries.filter { query.isEmpty || $0.Name.localizedCaseInsensitiveContains(query) }.sorted { a,b in
-            if a.IsDir != b.IsDir { return a.IsDir }
-            let order: ComparisonResult
-            switch sort { case "Size": order = a.Size == b.Size ? a.Name.localizedStandardCompare(b.Name) : (a.Size < b.Size ? .orderedAscending : .orderedDescending)
-            case "Modified": order = (a.ModTime ?? "").compare(b.ModTime ?? "")
-            default: order = a.Name.localizedStandardCompare(b.Name) }
-            return descending ? order == .orderedDescending : order == .orderedAscending
+        browser.entries.filter { browser.query.isEmpty || $0.Name.localizedCaseInsensitiveContains(browser.query) }
+            .sorted { a, b in
+                if a.IsDir != b.IsDir { return a.IsDir }
+                let order: ComparisonResult
+                switch sort {
+                case "Size" where a.Size != b.Size: order = a.Size < b.Size ? .orderedAscending : .orderedDescending
+                case "Modified" where a.ModTime != b.ModTime: order = (a.ModTime ?? "").compare(b.ModTime ?? "")
+                default: order = a.Name.localizedStandardCompare(b.Name)
+                }
+                return descending ? order == .orderedDescending : order == .orderedAscending
+            }
+    }
+
+    private var crumbs: [String] {
+        let root: String
+        if folder.hasPrefix("/") { root = "/" }
+        else if let colon = folder.firstIndex(of: ":") { root = String(folder[...colon]) }
+        else { root = "." }
+        return folder.dropFirst(root.count).split(separator: "/").reduce(into: [root]) { parts, component in
+            parts.append(childPath(parts.last ?? root, String(component)))
         }
     }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack { Label("Cloud Explorer", systemImage: "externaldrive.connected.to.line.below").font(.title2.bold()); Spacer(); Text(m.host.isEmpty ? "Mac" : m.host).font(.caption).foregroundStyle(.secondary) }
-            HStack {
-                Button { if let p = history.popLast() { forward.append(path); path = p; load() } } label: { Image(systemName: "chevron.left") }.disabled(history.isEmpty || busy)
-                Button { if let p = forward.popLast() { history.append(path); path = p; load() } } label: { Image(systemName: "chevron.right") }.disabled(forward.isEmpty || busy)
-                Button { up() } label: { Image(systemName: "arrow.up") }.disabled(busy)
-                TextField("remote:path", text: $path).onSubmit { load() }.disabled(busy)
-                Button { load() } label: { Image(systemName: "arrow.clockwise") }.disabled(busy)
-                Picker("View", selection: $tiles) { Image(systemName: "list.bullet").tag(false); Image(systemName: "square.grid.2x2").tag(true) }.pickerStyle(.segmented).labelsHidden().frame(width: 90)
-            }.controlSize(.large)
-            HStack { TextField("Search current folder", text: $query); Picker("Sort", selection: $sort) { ForEach(["Name","Size","Modified"], id: \.self) { Text($0) } }.frame(width: 145); Button { descending.toggle() } label: { Image(systemName: descending ? "arrow.down" : "arrow.up") } }
-            HStack(alignment: .top, spacing: 12) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("LOCATIONS").font(.caption2.bold()).foregroundStyle(.secondary)
-                    ForEach(m.remotes, id: \.self) { remote in Button { navigate(remote) } label: { Label(remote, systemImage: "cloud.fill").frame(maxWidth: .infinity, alignment: .leading).padding(7).background(path.hasPrefix(remote) ? Color.accentColor.opacity(0.12) : .clear, in: RoundedRectangle(cornerRadius: 7)) }.buttonStyle(.plain).disabled(busy) }
-                    Button("Refresh clouds") { m.refresh() }.disabled(busy)
-                }.frame(width: 135)
-                Divider()
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack { Button("New folder") { name = ""; action = "mkdir"; prompt = true }; Button("Rename") { name = chosen.first?.Name ?? ""; pending = chosen; action = "rename"; prompt = true }.disabled(chosen.count != 1); Button("Download") { download() }.disabled(chosen.isEmpty || !m.host.isEmpty); Button("Upload") { upload() }.disabled(!m.host.isEmpty); Button("Delete", role: .destructive) { pending = chosen; confirm = true }.disabled(chosen.isEmpty) }.disabled(!ready || m.running)
-                    if busy { ProgressView().controlSize(.small) }
-                    if tiles { LazyVGrid(columns: [GridItem(.adaptive(minimum: 105))], spacing: 8) { ForEach(visible) { e in VStack(spacing: 8) { Image(systemName: e.IsDir ? "folder.fill" : "doc.fill").font(.system(size: 36)).foregroundStyle(e.IsDir ? Color.blue : Color.secondary); Text(e.Name).font(.caption).lineLimit(2); Text(e.IsDir ? "Folder" : volume(e.Size)).font(.caption2).foregroundStyle(.secondary) }.frame(maxWidth: .infinity, minHeight: 95).padding(6).background(selection.contains(e.id) ? Color.accentColor.opacity(0.18) : Color.primary.opacity(0.035), in: RoundedRectangle(cornerRadius: 10)).onTapGesture(count: 2) { open(e) }.onTapGesture { if NSEvent.modifierFlags.contains(.command) { if selection.contains(e.id) { selection.remove(e.id) } else { selection.insert(e.id) } } else { selection = [e.id] } }.contextMenu { itemMenu(e) } } } }
-                    else { Table(visible, selection: $selection) { TableColumn("Name") { e in Label(e.Name, systemImage: e.IsDir ? "folder.fill" : "doc").foregroundStyle(e.IsDir ? Color.blue : Color.primary).onTapGesture(count: 2) { open(e) }.contextMenu { itemMenu(e) } }; TableColumn("Size") { e in Text(e.IsDir ? "—" : volume(e.Size)) }.width(80); TableColumn("Modified") { e in Text(String((e.ModTime ?? "").prefix(10))) }.width(90) }.frame(minHeight: 330) }
-                    HStack { Text("\(visible.count) items · \(chosen.count) selected").font(.caption); Spacer(); Button("Use folder as destination") { m.destination = path; onTransfer() }.disabled(!ready || m.running) }
-                    Text(message).font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
-                }.disabled(busy)
+        VStack(spacing: 0) {
+            toolbar
+            Divider()
+            HStack(spacing: 0) {
+                if locations {
+                    sidebar
+                    Divider()
+                }
+                VStack(spacing: 0) {
+                    actions
+                    Divider()
+                    contents
+                    Divider()
+                    footer
+                }.background(Color(nsColor: .textBackgroundColor))
             }
-        }.onAppear { load() }.onChange(of: m.host) { _ in entries = []; selection = []; shownPath = ""; message = "Host changed — refresh clouds and folder" }
-        .alert(action == "mkdir" ? "New folder" : "Rename", isPresented: $prompt) { TextField("Name", text: $name); Button("Cancel", role: .cancel) {}; Button("Apply") { applyName() } }
-        .alert("Delete selected items?", isPresented: $confirm) { Button("Cancel", role: .cancel) {}; Button("Delete", role: .destructive) { guard ready, !m.running else { return }; let jobs = pending.map { [$0.IsDir ? "purge" : "deletefile", "--", child($0.Name)] }; execute(jobs) } } message: { Text("\(pending.count) items. Folders are deleted recursively. This may be irreversible.") }
+        }
+        .background(shortcuts)
+        .quickLookPreview(Binding(get: { browser.preview }, set: { value in
+            if value == nil { browser.clearPreview() }
+        }))
+        .onAppear {
+            m.refresh()
+            if folder.isEmpty {
+                if !io.host.isEmpty { go(".") }
+                else { go(m.remotes.first ?? FileManager.default.homeDirectoryForCurrentUser.path) }
+            }
+        }
+        .onChange(of: m.remotes) { remotes in
+            if folder.isEmpty, let first = remotes.first { go(first) }
+        }
+        .onChange(of: browser.query) { _ in browser.selection.formIntersection(visible.map(\.id)) }
+        .onDisappear { browser.clearPreview() }
+        .alert(pending.isEmpty ? "New Folder" : "Rename", isPresented: $prompt) {
+            TextField("Name", text: $name)
+            Button("Cancel", role: .cancel) {}
+            Button("Apply") { applyName() }.keyboardShortcut(.defaultAction)
+        }
+        .alert("Delete \(pending.count) selected items?", isPresented: $confirm) {
+            Button("Cancel", role: .cancel) {}
+            Button("Delete", role: .destructive) { remove() }
+        } message: {
+            Text("\(io.host.isEmpty ? "Mac" : io.host) · \(folder)\n\(pending.prefix(4).map(\.Name).joined(separator: ", "))\nFolders and their contents will be deleted recursively. This may be irreversible.")
+        }
     }
-    @ViewBuilder func itemMenu(_ e: CloudEntry) -> some View { Button("Open") { open(e) }; Button("Use as source") { m.source = child(e.Name); onTransfer() }.disabled(!ready || m.running); Button("Copy path") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(child(e.Name), forType: .string) }.disabled(!ready) }
-    func child(_ n: String) -> String { path + (path.hasSuffix(":") || path.hasSuffix("/") ? "" : "/") + n }
-    func navigate(_ p: String) { guard !busy else { return }; history.append(path); forward = []; path = p; load() }
-    func up() { guard let i = path.firstIndex(of: ":") else { return }; let root = String(path[...i]); let parts = path[path.index(after: i)...].split(separator: "/"); navigate(root + parts.dropLast().joined(separator: "/")) }
-    func open(_ e: CloudEntry) { guard ready else { return }; if e.IsDir { navigate(child(e.Name)) } else { selection = [e.id]; message = "Selected: \(e.Name)" } }
-    func load() { guard !busy, path.contains(":") else { return }; let target = path; let host = m.host; busy = true; selection = []; entries = []; shownPath = ""; run(["lsjson", "--", target], host: host) { data, error in busy = false; guard error == nil, let result = try? JSONDecoder().decode([CloudEntry].self, from: data) else { message = error ?? "Invalid listing"; return }; guard path == target, m.host == host else { return }; entries = result; shownPath = target; shownHost = host; message = "Updated" } }
-    func run(_ args: [String], host: String, completion: @escaping (Data,String?) -> Void) {
-        let p = Process(); let out = Pipe(); let err = Pipe(); m.configure(p,args,host:host); p.standardOutput = out; p.standardError = err
-        do { try p.run() } catch { completion(Data(),error.localizedDescription); return }
-        Task.detached { let errorTask = Task.detached { err.fileHandleForReading.readDataToEndOfFile() }; let data = out.fileHandleForReading.readDataToEndOfFile(); let stderr = await errorTask.value; p.waitUntilExit(); let error = p.terminationStatus == 0 ? nil : String(decoding: stderr, as: UTF8.self); await MainActor.run { completion(data,error) } }
+
+    private func tool(_ title: String, _ symbol: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol).font(.system(size: 14, weight: .medium)).frame(width: 23, height: 22)
+        }.buttonStyle(.borderless).help(title).accessibilityLabel(title)
     }
-    func execute(_ jobs: [[String]]) { guard ready, !m.running, !jobs.isEmpty else { return }; busy = true; step(jobs, host: m.host) }
-    func step(_ jobs: [[String]], host: String) { guard let first = jobs.first else { busy = false; load(); return }; run(first, host: host) { _, error in if let error = error { busy = false; message = error; shownPath = "" } else { step(Array(jobs.dropFirst()), host: host) } } }
-    func applyName() { guard ready, !m.running, !name.isEmpty, !name.contains("/"), name != ".", name != "..", !entries.contains(where: { $0.Name == name }) else { message = "Invalid or existing name"; return }; if action == "mkdir" { execute([["mkdir", "--", child(name)]]) } else if let e = pending.first { execute([["moveto", "--immutable", "--", child(e.Name), child(name)]]) } }
-    func download() { guard ready, m.host.isEmpty else { return }; let p = NSOpenPanel(); p.canChooseDirectories = true; p.canChooseFiles = false; guard p.runModal() == .OK, let dest = p.url else { return }; execute(chosen.map { [ $0.IsDir ? "copy" : "copyto", "--immutable", "--", child($0.Name), dest.appendingPathComponent($0.Name).path] }) }
-    func upload() { guard ready, m.host.isEmpty else { return }; let p = NSOpenPanel(); p.canChooseDirectories = true; p.canChooseFiles = true; p.allowsMultipleSelection = true; guard p.runModal() == .OK else { return }; execute(p.urls.map { u in [ (try? u.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true ? "copy" : "copyto", "--immutable", "--", u.path, child(u.lastPathComponent)] }) }
+
+    private var toolbar: some View {
+        HStack(spacing: 9) {
+            tool("Toggle Locations", "sidebar.left") { locations.toggle() }
+            Group {
+                tool("Back", "chevron.left") {
+                    if let path = browser.history.popLast() {
+                        browser.forward.append(folder)
+                        browser.navigate(path, io: io, remember: false)
+                    }
+                }.disabled(browser.history.isEmpty)
+                tool("Forward", "chevron.right") {
+                    if let path = browser.forward.popLast() {
+                        browser.history.append(folder)
+                        browser.navigate(path, io: io, remember: false)
+                    }
+                }.disabled(browser.forward.isEmpty)
+                tool("Up", "arrow.up") { up() }.disabled(crumbs.count < 2)
+                TextField("remote:path or /path", text: $browser.address)
+                    .textFieldStyle(.roundedBorder).focused($editing).onSubmit { go(browser.address) }
+                tool("Reload", "arrow.clockwise") { go(folder) }.disabled(folder.isEmpty)
+            }.disabled(browser.busy)
+            Picker("View", selection: $tiles) {
+                Image(systemName: "list.bullet").tag(false)
+                Image(systemName: "square.grid.2x2").tag(true)
+            }.pickerStyle(.segmented).labelsHidden().frame(width: 78)
+            Menu {
+                Picker("Sort by", selection: $sort) {
+                    ForEach(["Name","Size","Modified"], id: \.self) { Text($0) }
+                }
+                Toggle("Descending", isOn: $descending)
+            } label: { Image(systemName: "line.3.horizontal.decrease.circle") }
+                .menuStyle(.borderlessButton).fixedSize().help("Sort")
+            HStack(spacing: 5) {
+                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                TextField("Search", text: $browser.query).textFieldStyle(.plain).focused($editing)
+                if !browser.query.isEmpty {
+                    tool("Clear", "xmark.circle.fill") { browser.query = "" }
+                }
+            }.padding(.horizontal, 8).frame(width: 154, height: 27)
+                .background(.quaternary, in: RoundedRectangle(cornerRadius: 7))
+        }.padding(.horizontal, 14).padding(.vertical, 12)
+    }
+
+    private var sidebar: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("Locations").font(.caption.bold()).foregroundStyle(.secondary)
+                Spacer()
+                tool("Connect to VPS", "plus.circle") {
+                    draftHost = io.host
+                    showConnection = true
+                }
+                .disabled(browser.busy || m.running)
+                .popover(isPresented: $showConnection) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("SSH Connection").font(.headline)
+                        TextField("user@host or SSH alias", text: $draftHost)
+                            .textFieldStyle(.roundedBorder).onSubmit { connect() }
+                        Text("Explorer and Transfer use the same host.").font(.caption).foregroundStyle(.secondary)
+                        HStack {
+                            Button("Use Mac") { draftHost = ""; connect() }
+                            Spacer()
+                            Button("Connect") { connect() }.keyboardShortcut(.defaultAction)
+                        }
+                    }.padding(16).frame(width: 300)
+                }
+            }
+            location(io.host.isEmpty ? "My Mac" : io.host, io.host.isEmpty ? "desktopcomputer" : "server.rack",
+                     io.host.isEmpty ? FileManager.default.homeDirectoryForCurrentUser.path : ".")
+            location(io.host.isEmpty ? "Macintosh HD" : "VPS Root", "internaldrive", "/")
+            HStack {
+                Text("Clouds").font(.caption.bold()).foregroundStyle(.secondary)
+                Spacer()
+                tool("Refresh Clouds", "arrow.clockwise") { m.refresh() }
+            }.padding(.top, 8)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 3) {
+                    ForEach(m.remotes, id: \.self) { remote in
+                        location(String(remote.dropLast()), "cloud.fill", remote)
+                    }
+                    if !m.remoteError.isEmpty {
+                        Text(m.remoteError).font(.caption).foregroundStyle(.red).textSelection(.enabled)
+                    }
+                }
+            }
+            if !browser.clipboard.isEmpty {
+                Divider()
+                Text("\(browser.clipboard.count) to \(browser.cut ? "move" : "copy")").font(.caption)
+                Button("Paste Here") { paste() }.disabled(!writable)
+            }
+        }.padding(12).frame(width: 154).background(.regularMaterial)
+    }
+
+    private func location(_ title: String, _ icon: String, _ path: String) -> some View {
+        let active = folder == path || (path.hasSuffix(":") && folder.hasPrefix(path))
+        return Button { go(path) } label: {
+            HStack(spacing: 8) {
+                Image(systemName: icon).foregroundStyle(Color.accentColor).frame(width: 18)
+                Text(title).lineLimit(1).truncationMode(.middle)
+            }.padding(7).frame(maxWidth: .infinity, alignment: .leading)
+                .background(active ? Color.primary.opacity(0.09) : Color.clear, in: RoundedRectangle(cornerRadius: 6))
+        }.buttonStyle(.plain).disabled(browser.busy).help(path)
+    }
+
+    private var actions: some View {
+        HStack(spacing: 10) {
+            Text(title(folder)).font(.headline).lineLimit(1).truncationMode(.middle)
+            Spacer()
+            tool("Quick Look · Space", "eye") { openSelection() }
+                .disabled(browser.busy || browser.selection.count != 1 || selected.first?.IsDir == true)
+            Divider().frame(height: 16)
+            Group {
+                tool("New Folder", "folder.badge.plus") { edit([]) }
+                tool("Upload from Mac", "square.and.arrow.up") { upload() }
+                tool("Download to Mac", "square.and.arrow.down") { download(selected) }.disabled(browser.selection.isEmpty)
+                tool("Rename", "pencil") { edit(selected) }.disabled(browser.selection.count != 1)
+                tool("Delete", "trash") { askDelete(selected) }.disabled(browser.selection.isEmpty)
+                Menu { commands(selected) } label: { Image(systemName: "ellipsis.circle") }
+                    .menuStyle(.borderlessButton).fixedSize()
+            }.disabled(!writable)
+        }.padding(.horizontal, 16).frame(height: 42)
+    }
+
+    private var contents: some View {
+        let files = visible
+        return VStack(spacing: 0) {
+            if !tiles {
+                HStack(spacing: 10) {
+                    column("Name").frame(maxWidth: .infinity, alignment: .leading)
+                    column("Modified").frame(width: 125, alignment: .leading)
+                    column("Size").frame(width: 85, alignment: .trailing)
+                }.padding(.horizontal, 18).frame(height: 27).background(Color.primary.opacity(0.035))
+                Divider()
+            }
+            ScrollView {
+                LazyVGrid(columns: tiles ? [GridItem(.adaptive(minimum: iconSize + 32), spacing: 10)] :
+                            [GridItem(.flexible())], spacing: tiles ? 12 : 0) {
+                    ForEach(files.indices, id: \.self) { index in
+                        cell(files[index], index: index, files: files)
+                    }
+                }.padding(tiles ? 12 : 6)
+            }
+            .id(folder)
+            .background {
+                Color.clear.contentShape(Rectangle()).onTapGesture {
+                    editing = false
+                    browser.selection = []
+                }
+            }
+            .overlay {
+                if files.isEmpty && !browser.busy {
+                    VStack(spacing: 10) {
+                        Image(systemName: browser.query.isEmpty ? "folder" : "magnifyingglass").font(.system(size: 42))
+                        Text(!browser.query.isEmpty ? "No matches" : (browser.ready ? "Empty Folder" : "Choose a Location"))
+                        if writable && browser.query.isEmpty { Text("Drop files here to upload").font(.caption) }
+                    }.foregroundStyle(.secondary).allowsHitTesting(false)
+                }
+            }
+            .onDrop(of: [.fileURL], isTargeted: nil) { providers in
+                guard writable else { return false }
+                let target = folder
+                let connection = io
+                Task {
+                    do {
+                        var urls: [URL] = []
+                        for provider in providers {
+                            let data: Data = try await withCheckedThrowingContinuation { continuation in
+                                provider.loadDataRepresentation(forTypeIdentifier: "public.file-url") { data, error in
+                                    if let data { continuation.resume(returning: data) }
+                                    else { continuation.resume(throwing: error ?? ExplorerError("Invalid file URL")) }
+                                }
+                            }
+                            guard let url = URL(dataRepresentation: data, relativeTo: nil), url.isFileURL else {
+                                throw ExplorerError("Invalid file URL")
+                            }
+                            urls.append(url)
+                        }
+                        guard writable, io == connection, folder == target else { return }
+                        browser.upload(urls, into: target, io: connection)
+                    } catch { browser.error = error.localizedDescription }
+                }
+                return true
+            }
+            .contextMenu {
+                Button("New Folder") { edit([]) }.disabled(!writable)
+                Button("Paste Here") { paste() }.disabled(!writable || browser.clipboard.isEmpty)
+            }
+        }
+    }
+
+    private func column(_ label: String) -> some View {
+        Button {
+            if sort == label { descending.toggle() } else { sort = label; descending = false }
+        } label: {
+            HStack(spacing: 4) {
+                Text(label)
+                if sort == label { Image(systemName: descending ? "chevron.down" : "chevron.up").font(.caption2) }
+            }.font(.caption.weight(.medium)).foregroundStyle(.secondary)
+        }.buttonStyle(.plain)
+    }
+
+    private func cell(_ entry: CloudEntry, index: Int, files: [CloudEntry]) -> some View {
+        let item = makeItem(entry)
+        let active = browser.selection.contains(entry.id)
+        let target = entry.IsDir ? item.path : folder
+        return Group {
+            if tiles {
+                VStack(spacing: 5) {
+                    ExplorerIcon(item: item, size: iconSize)
+                    Text(entry.Name).lineLimit(2, reservesSpace: true).multilineTextAlignment(.center)
+                        .truncationMode(.middle).font(.system(size: 12))
+                }.padding(6).frame(maxWidth: .infinity)
+            } else {
+                HStack(spacing: 10) {
+                    ExplorerIcon(item: item, size: 28)
+                    Text(entry.Name).lineLimit(1).truncationMode(.middle).frame(maxWidth: .infinity, alignment: .leading)
+                    Text((entry.ModTime ?? "").prefix(16).replacingOccurrences(of: "T", with: " "))
+                        .frame(width: 125, alignment: .leading).font(.caption).foregroundStyle(.secondary)
+                    Text(entry.IsDir || entry.Size < 0 ? "—" : volume(entry.Size))
+                        .frame(width: 85, alignment: .trailing).font(.caption).foregroundStyle(.secondary)
+                }.padding(.horizontal, 12).frame(height: 36)
+            }
+        }
+        .background(active ? Color.accentColor.opacity(0.23) :
+                        (!tiles && index % 2 == 1 ? Color.primary.opacity(0.035) : .clear),
+                    in: RoundedRectangle(cornerRadius: 6))
+        .overlay {
+            ExplorerDrag(items: { (active ? selected : [entry]).map(makeItem) }, click: { event in
+                editing = false
+                guard browser.ready, !browser.busy else { return }
+                if event.clickCount == 2 { open(entry) }
+                else { browser.select(entry, in: files, modifiers: event.modifierFlags) }
+            }, upload: { urls in
+                if writable { browser.upload(urls, into: target, io: io) }
+            }, transfer: entry.IsDir ? { items, move in
+                guard writable, items.first?.io == io else { return }
+                browser.transfer(items, into: target, move: move)
+            } : nil, enabled: writable)
+        }
+        .contextMenu { commands(active ? selected : [entry]) }
+        .help(entry.Name)
+    }
+
+    @ViewBuilder private func commands(_ items: [CloudEntry]) -> some View {
+        if let first = items.first {
+            if items.count == 1 {
+                Button(first.IsDir ? "Open Folder" : "Quick Look") { open(first) }.disabled(browser.busy)
+                Button("Rename…") { edit(items) }.disabled(!writable)
+                Button("Use as Transfer Source") { m.source = makeItem(first).path; onTransfer() }.disabled(!writable)
+            }
+            Button("Download to Mac…") { download(items) }.disabled(!writable)
+            Divider()
+            Button("Copy") { copy(items, cut: false) }.disabled(!writable)
+            Button("Cut") { copy(items, cut: true) }.disabled(!writable)
+            Button("Copy Path") {
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(items.map { makeItem($0).path }.joined(separator: "\n"), forType: .string)
+            }
+            Button("Delete…", role: .destructive) { askDelete(items) }.disabled(!writable)
+            Divider()
+        }
+        Button("Paste Here") { paste() }.disabled(!writable || browser.clipboard.isEmpty)
+        Button("Use Folder as Transfer Destination") { m.destination = folder; onTransfer() }.disabled(!writable)
+    }
+
+    private var footer: some View {
+        VStack(spacing: 6) {
+            if !browser.error.isEmpty {
+                HStack {
+                    Text(browser.error).foregroundStyle(.red).textSelection(.enabled).lineLimit(4).help(browser.error)
+                    Spacer()
+                    tool("Dismiss", "xmark.circle") { browser.error = "" }
+                }
+            }
+            HStack {
+                if browser.busy {
+                    ProgressView().controlSize(.small)
+                    Text(browser.activity).lineLimit(1).truncationMode(.middle)
+                    Button("Cancel") { browser.cancel() }
+                } else {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 6) {
+                            ForEach(crumbs, id: \.self) { path in
+                                if path != crumbs.first { Image(systemName: "chevron.right").foregroundStyle(.tertiary) }
+                                Button(title(path)) { go(path) }.buttonStyle(.plain)
+                            }
+                        }
+                    }
+                }
+                Spacer()
+                Text(browser.selection.isEmpty ? "\(browser.query.isEmpty ? browser.entries.count : visible.count) items" : "\(browser.selection.count) selected")
+                    .foregroundStyle(.secondary).fixedSize()
+                if tiles { Slider(value: $iconSize, in: 64...184).frame(width: 86) }
+            }
+        }.font(.caption).padding(.horizontal, 14).padding(.vertical, 8).background(.bar)
+    }
+
+    private var shortcuts: some View {
+        Group {
+            if !editing && !showConnection && !browser.busy && !prompt && !confirm && browser.preview == nil {
+                Button("Open") { openSelection() }.keyboardShortcut(.space, modifiers: [])
+                Button("Up") { up() }.keyboardShortcut(.upArrow, modifiers: .command)
+                Button("Select All") { browser.selection = Set(visible.map(\.id)) }.keyboardShortcut("a")
+                Button("Refresh") { go(folder) }.keyboardShortcut("r")
+                if writable {
+                    Button("New Folder") { edit([]) }.keyboardShortcut("n", modifiers: [.command, .shift])
+                    Button("Paste") { paste() }.keyboardShortcut("v")
+                    if !selected.isEmpty {
+                        Button("Copy") { copy(selected, cut: false) }.keyboardShortcut("c")
+                        Button("Cut") { copy(selected, cut: true) }.keyboardShortcut("x")
+                        Button("Delete") { askDelete(selected) }.keyboardShortcut(.delete, modifiers: .command)
+                        if selected.count == 1 {
+                            Button("Rename") { edit(selected) }.keyboardShortcut(.return, modifiers: [])
+                        }
+                    }
+                }
+            }
+        }.frame(width: 0, height: 0).opacity(0).accessibilityHidden(true)
+    }
+
+    private func title(_ path: String) -> String {
+        if path.isEmpty { return "Explorer" }
+        if path == "." { return "VPS Home" }
+        if path == "/" { return "/" }
+        if path.contains("/") { return String(path.split(separator: "/").last ?? "") }
+        if path.hasSuffix(":") { return String(path.dropLast()) }
+        return String(path.split(separator: ":", maxSplits: 1).last ?? "")
+    }
+
+    private func connect() {
+        guard !browser.busy, !m.running else { return }
+        showConnection = false
+        let host = draftHost.trimmingCharacters(in: .whitespacesAndNewlines)
+        if m.host == host {
+            m.refresh()
+            go(host.isEmpty ? FileManager.default.homeDirectoryForCurrentUser.path : ".")
+        } else {
+            m.host = host
+        }
+    }
+
+    private func makeItem(_ entry: CloudEntry) -> ExplorerItem { ExplorerItem(io: io, folder: folder, entry: entry) }
+    private func go(_ path: String) { editing = false; browser.navigate(path, io: io) }
+    private func up() { if let parent = crumbs.dropLast().last { go(parent) } }
+    private func openSelection() { if selected.count == 1, let entry = selected.first { open(entry) } }
+    private func open(_ entry: CloudEntry) {
+        if entry.IsDir { go(makeItem(entry).path) }
+        else { browser.selection = [entry.id]; browser.preview(makeItem(entry)) }
+    }
+
+    private func copy(_ items: [CloudEntry], cut: Bool) {
+        browser.clipboard = items.map(makeItem)
+        browser.cut = cut
+    }
+    private func paste() { browser.transfer(browser.clipboard, into: folder, move: browser.cut) }
+    private func edit(_ items: [CloudEntry]) { pending = items; name = items.first?.Name ?? ""; prompt = true }
+    private func askDelete(_ items: [CloudEntry]) { pending = items; confirm = true }
+
+    private func applyName() {
+        guard writable, validName(name), !browser.entries.contains(where: { $0.Name == name }) else {
+            browser.error = "Invalid name or item already exists."
+            return
+        }
+        let target = childPath(folder, name)
+        let args = pending.first.map { ["moveto", "--immutable", "--", makeItem($0).path, target] }
+            ?? ["mkdir", "--", target]
+        let connection = io
+        browser.perform("Updating…", io: connection) { try await connection.run(args) }
+    }
+
+    private func remove() {
+        guard writable else { return }
+        let items = pending.map(makeItem)
+        browser.perform("Deleting…", io: io) {
+            for item in items {
+                try await item.io.run([item.entry.IsDir ? "purge" : "deletefile", "--", item.path])
+            }
+        }
+    }
+
+    private func download(_ entries: [CloudEntry]) {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.canCreateDirectories = true
+        panel.prompt = "Download Here"
+        guard writable, panel.runModal() == .OK, let destination = panel.url else { return }
+        let items = entries.map(makeItem)
+        browser.perform("Downloading…", io: io, reload: false) {
+            for (index, item) in items.enumerated() {
+                browser.activity = "Downloading \(index + 1)/\(items.count) · \(item.entry.Name)"
+                try await item.io.download(item.entry, from: item.folder, to: destination.appendingPathComponent(item.entry.Name))
+            }
+        }
+    }
+
+    private func upload() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = true
+        panel.allowsMultipleSelection = true
+        panel.prompt = "Upload"
+        guard writable, panel.runModal() == .OK else { return }
+        browser.upload(panel.urls, into: folder, io: io)
+    }
 }

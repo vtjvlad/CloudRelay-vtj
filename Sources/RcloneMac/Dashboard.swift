@@ -71,6 +71,7 @@ private struct Meter: View {
 
 @MainActor struct Dashboard: View {
     @StateObject var m = Model()
+    @StateObject private var explorer = ExplorerState()
     @State private var section: String? = "Transfer"
     @State private var confirmStop = false
     @State private var confirmStart = false
@@ -88,20 +89,23 @@ private struct Meter: View {
             sidebar.navigationSplitViewColumnWidth(min: 190, ideal: 210, max: 250)
         } detail: {
             VStack(spacing: 0) {
-                header.padding(.horizontal, 28).padding(.vertical, 20)
-                Rectangle().fill(Color.primary.opacity(0.08)).frame(height: 1)
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 18) {
-                        switch section {
-                        case "Queue": queueView
-                        case "Explorer": explorerView
-                        case "Logs": logView
-                        case "Settings": settingsView
-                        default: transferView
-                        }
-                    }.frame(maxWidth: 1120).padding(28).frame(maxWidth: .infinity)
+                if section == "Explorer" {
+                    CloudBrowser(m: m, browser: explorer) { section = "Transfer" }
+                } else {
+                    header.padding(.horizontal, 28).padding(.vertical, 20)
+                    Rectangle().fill(Color.primary.opacity(0.08)).frame(height: 1)
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 18) {
+                            switch section {
+                            case "Queue": queueView
+                            case "Logs": logView
+                            case "Settings": settingsView
+                            default: transferView
+                            }
+                        }.frame(maxWidth: 1120).padding(28).frame(maxWidth: .infinity)
+                    }
+                    if section == "Transfer" { commandBar }
                 }
-                if section == "Transfer" { commandBar }
             }.background {
                 ZStack {
                     Color(nsColor: .windowBackgroundColor)
@@ -111,6 +115,15 @@ private struct Meter: View {
         }
         .tint(iris)
         .onAppear { m.refresh() }
+        .onChange(of: m.connection) { _ in
+            m.remotes = []
+            explorer.reset()
+            if section == "Explorer" {
+                m.refresh()
+                let start = m.host.isEmpty ? FileManager.default.homeDirectoryForCurrentUser.path : "."
+                explorer.navigate(start, io: m.connection)
+            }
+        }
         .alert("Stop this transfer?", isPresented: $confirmStop) { Button("Stop", role: .destructive) { m.stop() }; Button("Cancel", role: .cancel) {} }
         .alert("Destructive operation: \(m.operation)", isPresented: $confirmStart) { Button("Proceed", role: .destructive) { m.start() }; Button("Cancel", role: .cancel) {} } message: { Text("Sync can delete destination files. Move can delete source files. Verify both paths or use Dry run first.") }
         .alert("Run queued job?", isPresented: $confirmQueue) { Button("Run") { m.next() }; Button("Cancel", role: .cancel) {} }
@@ -271,9 +284,6 @@ private struct Meter: View {
                 }
             }
         }
-    }
-    private var explorerView: some View {
-        Surface { CloudBrowser(m: m, onTransfer: { section = "Transfer" }) }
     }
     private var logView: some View {
         Surface {

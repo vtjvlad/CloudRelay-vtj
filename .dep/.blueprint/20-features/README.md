@@ -1,0 +1,18 @@
+---
+title: "Функциональная спецификация"
+status: review
+---
+
+# Функциональная спецификация
+
+
+| ID | Возможность и требования | Контракт |
+|---|---|---|
+| FEAT-001 | Local/SSH, REQ-001 | [Исполнение](execution.md) |
+| FEAT-002 | REQ-002 | [Rclone Manager](rclone-manager.md) |
+| FEAT-003 | REQ-003 | [Команды](commands.md) |
+| FEAT-004 | REQ-004,REQ-011 | [Профили](profiles.md) |
+| FEAT-005 | REQ-005,REQ-006 | [Очередь и телеметрия](tasks.md) |
+| FEAT-006 | REQ-007 | [Маршрутизация](routing.md) |
+| FEAT-007 | REQ-008,REQ-009 | [Explorer](explorer.md) |
+| FEAT-008 | REQ-010 | [Медиа](media.md) |

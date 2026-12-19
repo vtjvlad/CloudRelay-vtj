@@ -71,9 +71,33 @@ struct ExplorerIO: Equatable {
         }
     }
 
-    func list(_ folder: String, recursive: Bool = false) async throws -> [CloudEntry] {
+    func readEntries(_ folder: String, recursive: Bool = false) async throws -> [CloudEntry] {
         let data = try await run(["lsjson"] + (recursive ? ["-R"] : []) + ["--", folder])
-        let entries = try JSONDecoder().decode([CloudEntry].self, from: data)
+        return try JSONDecoder().decode([CloudEntry].self, from: data)
+    }
+
+    func checkSource(_ entry: CloudEntry, in entries: [CloudEntry]) throws {
+        let matches = entries.filter { $0.Path == entry.Path || $0.Name == entry.Name }
+        guard matches.count == 1, let current = matches.first,
+              current.Path == entry.Path, current.Name == entry.Name,
+              current.IsDir == entry.IsDir, current.Path == current.Name,
+              validName(current.Name) else {
+            throw ExplorerError("Source is missing, changed, or ambiguous: \(entry.Name)")
+        }
+    }
+
+    // Drive allows duplicate names. Path-based actions cannot safely target either copy.
+    func browse(_ folder: String) async throws -> (files: [CloudEntry], skipped: Int) {
+        let entries = try await readEntries(folder)
+        let groups = Dictionary(grouping: entries, by: \.Path)
+        let files = entries.filter {
+            validName($0.Name) && $0.Path == $0.Name && groups[$0.Path]?.count == 1
+        }
+        return (files, entries.count - files.count)
+    }
+
+    func list(_ folder: String, recursive: Bool = false) async throws -> [CloudEntry] {
+        let entries = try await readEntries(folder, recursive: recursive)
         var paths = Set<String>()
         for entry in entries {
             let components = entry.Path.components(separatedBy: "/")

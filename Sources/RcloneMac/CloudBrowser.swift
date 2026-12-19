@@ -249,7 +249,16 @@ import QuickLook
                 }
             }
             .overlay {
-                if files.isEmpty && !browser.busy {
+                if !browser.ready && !browser.busy && !folder.isEmpty {
+                    VStack(spacing: 12) {
+                        Image(systemName: "exclamationmark.icloud").font(.system(size: 40)).foregroundStyle(.secondary)
+                        Text("Couldn’t open " + folder).font(.headline)
+                        if browser.error.contains("no such host") {
+                            Text("DNS lookup failed. Check your connection and try again.").foregroundStyle(.secondary)
+                        }
+                        Button("Retry") { go(folder) }.buttonStyle(.borderedProminent)
+                    }
+                } else if files.isEmpty && !browser.busy {
                     VStack(spacing: 10) {
                         Image(systemName: browser.query.isEmpty ? "folder" : "magnifyingglass").font(.system(size: 42))
                         Text(!browser.query.isEmpty ? "No matches" : (browser.ready ? "Empty Folder" : "Choose a Location"))
@@ -366,6 +375,12 @@ import QuickLook
 
     private var footer: some View {
         VStack(spacing: 6) {
+            if browser.hiddenItemCount > 0 {
+                Label("Hidden items with duplicate or invalid paths: \(browser.hiddenItemCount)",
+                      systemImage: "exclamationmark.triangle")
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
             if !browser.error.isEmpty {
                 HStack {
                     Text(browser.error).foregroundStyle(.red).textSelection(.enabled).lineLimit(4).help(browser.error)
@@ -463,16 +478,33 @@ import QuickLook
             return
         }
         let target = childPath(folder, name)
-        let args = pending.first.map { ["moveto", "--immutable", "--", makeItem($0).path, target] }
+        let source = pending.first.map(makeItem)
+        let args = source.map { ["moveto", "--immutable", "--", $0.path, target] }
             ?? ["mkdir", "--", target]
         let connection = io
-        browser.perform("Updating…", io: connection) { try await connection.run(args) }
+        let parent = folder
+        let proposed = name
+        browser.perform("Updating…", io: connection) {
+            let items = try await connection.readEntries(parent)
+            if let source { try connection.checkSource(source.entry, in: items) }
+            guard !items.contains(where: { $0.Name == proposed || $0.Path == proposed }) else {
+                throw ExplorerError("Item already exists.")
+            }
+            try await connection.run(args)
+        }
     }
 
     private func remove() {
         guard writable else { return }
         let items = pending.map(makeItem)
-        browser.perform("Deleting…", io: io) {
+        guard !items.isEmpty else { return }
+        let connection = io
+        let parent = folder
+        browser.perform("Deleting…", io: connection) {
+            let current = try await connection.readEntries(parent)
+            for item in items {
+                try connection.checkSource(item.entry, in: current)
+            }
             for item in items {
                 try await item.io.run([item.entry.IsDir ? "purge" : "deletefile", "--", item.path])
             }

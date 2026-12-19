@@ -11,6 +11,7 @@ import SwiftUI
     @Published var ready = false
     @Published var activity = ""
     @Published var error = ""
+    @Published private(set) var hiddenItemCount = 0
     @Published var preview: URL?
     @Published var clipboard: [ExplorerItem] = []
     @Published var cut = false
@@ -33,6 +34,7 @@ import SwiftUI
         query = ""
         activity = ""
         error = ""
+        hiddenItemCount = 0
         ready = false
     }
 
@@ -67,6 +69,7 @@ import SwiftUI
             }
             query = ""
             entries = []
+            hiddenItemCount = 0
         }
         folder = destination
         address = destination
@@ -92,15 +95,17 @@ import SwiftUI
             if reload && !Task.isCancelled {
                 activity = "Loading…"
                 do {
-                    let result = try await io.list(folder)
+                    let result = try await io.browse(folder)
                     guard generation == id else { return }
-                    entries = result
+                    entries = result.files
+                    hiddenItemCount = result.skipped
                     selection = []
                     ready = true
                 } catch {
                     guard generation == id else { return }
                     ready = false
                     entries = []
+                    hiddenItemCount = 0
                     if self.error.isEmpty { self.error = Task.isCancelled ? "Cancelled" : error.localizedDescription }
                 }
             }
@@ -138,7 +143,9 @@ import SwiftUI
     }
 
     private func checkDestination(_ target: String, names: [String], io: ExplorerIO) async throws {
-        var existing = Set(try await io.list(target).map(\.Name))
+        let entries = try await io.readEntries(target)
+        var existing = Set(entries.map(\.Name))
+        existing.formUnion(entries.map(\.Path))
         for name in names where !existing.insert(name).inserted {
             throw ExplorerError("Already exists: \(name)")
         }

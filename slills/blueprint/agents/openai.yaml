@@ -1,4 +1,0 @@
-interface:
-  display_name: "Blueprint проекта"
-  short_description: "Полная спецификация проекта через интервью"
-  default_prompt: "Используй $blueprint. Уточни недостающие решения в диалоге и собери полноценную спецификацию проекта в .dep/.blueprint с архитектурой, сценариями, решениями, roadmap и TODO."

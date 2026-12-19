@@ -25,25 +25,32 @@ struct CloudEntry: Decodable, Identifiable { var ModTime: String?; var MimeType:
     @Published var excludes = ""
     @Published var operation = "copy"; @Published var queue: [QueueJob] = []; @Published var autoQueue = true
     @Published var host = ""; @Published var paused = false; @Published var limit = "off"
-    @Published var browsePath = "gdrive:"; @Published var entries: [CloudEntry] = []; @Published var browseStatus = ""
+    var connection: ExplorerIO { ExplorerIO(binary: binary, host: host) }
+    private var refreshTask: Task<Void, Never>?
+    @Published var remoteError = ""
     private var activeHost = ""
     func enqueue() { guard let extra = transferArguments() else { return }; guard !source.isEmpty, !destination.isEmpty, source != destination else { return }; queue.append(QueueJob(source: source, destination: destination, operation: operation, threads: threads, checkers: checkers, dry: dryRun, host: host, extra: extra)) }
     func next() { guard !running, !queue.isEmpty else { return }; let j = queue.removeFirst(); source = j.source; destination = j.destination; operation = j.operation; threads = j.threads; checkers = j.checkers; dryRun = j.dry; host = j.host; start(extraOverride: j.extra) }
-    func shellQuote(_ x: String) -> String { "'" + x.replacingOccurrences(of: "'", with: "'\\''") + "'" }
-    func configure(_ p: Process, _ args: [String], host: String, port: Int? = nil) {
-        if host.isEmpty { p.executableURL = URL(fileURLWithPath: binary); p.arguments = args }
-        else { p.executableURL = URL(fileURLWithPath: "/usr/bin/ssh"); var a = ["-o", "BatchMode=yes", "-o", "ExitOnForwardFailure=yes"]; if let port = port { a += ["-L", "127.0.0.1:\(port):127.0.0.1:\(port)"] }; p.arguments = a + ["--", host, (["rclone"] + args).map(shellQuote).joined(separator: " ")] }
-    }
-    func browse() { let path = browsePath; let p = Process(); let pipe = Pipe(); configure(p, ["lsjson", "--", path], host: host); p.standardOutput = pipe; p.standardError = FileHandle.nullDevice; browseStatus = "Loading…"; do { try p.run(); Task.detached { let data = pipe.fileHandleForReading.readDataToEndOfFile(); p.waitUntilExit(); let items = try? JSONDecoder().decode([CloudEntry].self, from: data); await MainActor.run { guard self.browsePath == path else { return }; self.entries = items ?? []; self.browseStatus = items == nil ? "Listing failed" : "\(items!.count) items" } } } catch { browseStatus = error.localizedDescription } }
-    func child(_ e: CloudEntry) -> String { browsePath + (browsePath.hasSuffix(":") || browsePath.hasSuffix("/") ? "" : "/") + e.Name }
-    func parent() { guard let colon = browsePath.firstIndex(of: ":") else { return }; let root = String(browsePath[...colon]); let tail = browsePath[browsePath.index(after: colon)...].split(separator: "/"); browsePath = root + tail.dropLast().joined(separator: "/"); browse() }
     func setLimit() async { guard running, let endpoint = endpoint else { return }; var req = URLRequest(url: endpoint.deletingLastPathComponent().appendingPathComponent("bwlimit"), timeoutInterval: 5); req.httpMethod = "POST"; req.setValue("Basic " + Data("monitor:\(token)".utf8).base64EncodedString(), forHTTPHeaderField: "Authorization"); req.setValue("application/json", forHTTPHeaderField: "Content-Type"); req.httpBody = try? JSONEncoder().encode(["rate": limit]); do { let (_,r) = try await URLSession.shared.data(for:req); status = (r as? HTTPURLResponse)?.statusCode == 200 ? "Limit: \(limit)" : "Limit rejected" } catch { status = error.localizedDescription } }
     func togglePause() { guard running, activeHost.isEmpty, let p = process else { return }; if kill(p.processIdentifier, paused ? SIGCONT : SIGSTOP) == 0 { paused.toggle(); status = paused ? "Paused (local process)" : "Transferring" } }
 
     private var process: Process?; private var polling: Task<Void,Never>?; private var endpoint: URL?; private var token = ""; private var stopped = false
     func refresh() {
-        let p = Process(); let pipe = Pipe(); configure(p, ["listremotes"], host: host); p.standardOutput = pipe; p.standardError = FileHandle.nullDevice
-        do { try p.run(); Task.detached { let data = pipe.fileHandleForReading.readDataToEndOfFile(); p.waitUntilExit(); let result = String(decoding: data, as: UTF8.self).split(whereSeparator: \.isNewline).map(String.init); await MainActor.run { self.remotes = result; if p.terminationStatus != 0 { self.status = "Could not list remotes" } } } } catch { status = error.localizedDescription }
+        refreshTask?.cancel()
+        let current = connection
+        remoteError = ""
+        refreshTask = Task {
+            do {
+                let data = try await current.run(["listremotes"])
+                guard current == connection, !Task.isCancelled else { return }
+                remotes = String(decoding: data, as: UTF8.self).split(whereSeparator: \.isNewline).map(String.init)
+            } catch {
+                guard current == connection, !Task.isCancelled else { return }
+                remotes = []
+                remoteError = error.localizedDescription
+                status = "Could not list remotes"
+            }
+        }
     }
     func start(extraOverride: [String]? = nil) {
         guard let extra = extraOverride ?? transferArguments() else { return }
@@ -54,7 +61,7 @@ struct CloudEntry: Decodable, Identifiable { var ModTime: String?; var MimeType:
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
             let file = folder.appendingPathComponent(UUID().uuidString + ".log"); guard FileManager.default.createFile(atPath: file.path, contents: nil, attributes: [.posixPermissions: 0o600]) else { throw CocoaError(.fileWriteUnknown) }; let handle = try FileHandle(forWritingTo: file); logPath = file.path
-            activeHost = host; paused = false; configure(p, [operation, "--transfers", String(threads), "--checkers", String(checkers), "--retries", "10", "--stats", "0", "--log-level", "INFO", "--rc", "--rc-addr", "127.0.0.1:\(port)", "--rc-user", "monitor", "--rc-pass", token] + (dryRun ? ["--dry-run"] : []) + extra + ["--", source, destination], host: host, port: port)
+            activeHost = host; paused = false; connection.configure(p, [operation, "--transfers", String(threads), "--checkers", String(checkers), "--retries", "10", "--stats", "0", "--log-level", "INFO", "--rc", "--rc-addr", "127.0.0.1:\(port)", "--rc-user", "monitor", "--rc-pass", token] + (dryRun ? ["--dry-run"] : []) + extra + ["--", source, destination], port: port)
             p.standardOutput = handle; p.standardError = handle; stats = Stats(); samples = []; logs = ""; stopped = false
             p.terminationHandler = { [weak self] proc in let code = proc.terminationStatus; try? handle.close(); Task { @MainActor in guard let self = self, self.process === proc else { return }; self.polling?.cancel(); self.running = false; self.status = self.stopped ? "Stopped" : (code == 0 ? "Completed" : "Failed (\(code)) — see log"); self.readLog(); self.process = nil; self.paused = false; if code == 0 && !self.stopped && self.autoQueue { self.next() } } }
             try p.run(); process = p; running = true; status = dryRun ? "Dry run" : "Transferring"

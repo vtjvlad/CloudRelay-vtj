@@ -10,8 +10,8 @@ status: review
 | Цели, аудитория, MVP | подтверждено | ADR-001–006; [scope](../00-project/scope.md) | нет |
 | Возможности/Core | подтверждено | ADR-007–009,014,015; [features](../20-features/README.md) | нет |
 | Explorer | подтверждено | ADR-010; [Explorer](../20-features/explorer.md) | нет |
-| UX/доступ | подтверждено и делегировано | ADR-006,010,016; [user](../50-user/README.md) | нет |
-| Данные/состояния/хранение | подтверждено и делегировано | ADR-012–014,018,019; [model](../30-architecture/data-model.md) | нет |
+| UX/доступ | подтверждено и делегировано | ADR-006,010,016,024; [GUI](../50-user/README.md), [CLI/TUI и паритет](../50-user/terminal.md) | нет |
+| Данные/состояния/хранение | подтверждено и делегировано | ADR-012–014,018,019,025; [модель](../30-architecture/data-model.md), [общие профили и оформление](../35-configurations/profiles.md) | нет |
 | Архитектура и интеграции | подтверждено и делегировано | ADR-003,005,011,015,017,021; [contracts](../30-architecture/contracts.md) | нет |
 | Technology/operations/security | подтверждено и делегировано | ADR-008,011,013,020,022,023; [security](../30-architecture/security.md) | нет |
 | Приёмка и план | делегировано | ADR-016; [AC](../40-development-guidelines/testing.md), [Roadmap](../80-roadmap/roadmap.md) | нет |

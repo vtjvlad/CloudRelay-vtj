@@ -10,9 +10,9 @@ status: review
 | ID | Этап | Приоритет / статус | Зависимости | Требование | Результат и проверка |
 |---|---|---|---|---|---|
 | T-001 | E0 | P0 planned | — | REQ-012 | Зафиксировать build/smoke исходного app, вынести Domain и interfaces, fake adapter, tests; AC-012 |
-| T-002 | E1 | P0 planned | T-001 | REQ-004,REQ-011 | Codable six-profile model, refs/revisions, atomic store/migrations/backup; AC-004,AC-011 |
+| T-002 | E1 | P0 planned | T-001 | REQ-004,REQ-011 | Шесть общих Codable-профилей, refs и функциональные ревизии, привязанные блоки интерфейсов, атомарное хранение, миграции и backup; AC-004,AC-011 |
 | T-003 | E1 | P0 planned | T-002 | REQ-004,REQ-011 | Keychain references, export redaction, file permissions, sanitized logs and backup; AC-011 |
-| T-004 | E1 | P0 planned | T-001,T-003 | REQ-001 | Local/SSH Transport, profiles, diagnostics, typed outcomes + separate nodes; AC-001 |
+| T-004 | E1 | P0 planned | T-001,T-003,T-021 | REQ-001 | Local/SSH Transport, независимые узлы, profiles/diagnostics и typed outcomes через GUI/CLI/TUI; AC-001,AC-013 |
 | T-005 | E2 | P1 planned | T-004 | REQ-002 | discover/install/probe side-by-side versions Mac/VPS, verified update/rollback; AC-002 |
 | T-006 | E2 | P0 planned | T-003,T-005 | REQ-002,REQ-011 | config/remotes CRUD/auth/backup/restore, lock; AC-002,AC-011 |
 | T-007 | E2 | P0 planned | T-005,T-006 | REQ-003 | Basic/Advanced/Expert, dynamic flags, compiler/consent/dry-run; AC-003 |
@@ -27,7 +27,11 @@ status: review
 | T-016 | E3 | P1 planned | T-015 | REQ-008,REQ-010 | Persistent cache TTL/limits, cancellation, large-list benchmark; AC-008,AC-010 |
 | T-017 | E4 | P0 planned | T-007,T-008,T-011,T-014,T-016 | REQ-001,REQ-003,REQ-005,REQ-007,REQ-009,REQ-011 | Security/fault scenarios, stale identity/destructive risk and actual failure injection; AC-001,AC-003,AC-005,AC-007,AC-009,AC-011 |
 | T-018 | E4 | P0 planned | T-005,T-006,T-017 | REQ-001,REQ-002,REQ-007,REQ-009,REQ-010 | Test disposable endpoints; measured backend/version support and conditional traffic optimization; AC-001,AC-002,AC-007,AC-009,AC-010 |
-| T-019 | E1 | P1 planned | T-002,T-003 | REQ-004,REQ-011 | Profile/Workspace CRUD, export/import, remap, backup restore UI; AC-004,AC-011 |
-| T-020 | E4 | P0 planned | T-010,T-014,T-016,T-018,T-019 | REQ-012 | All AC regressions, build/release opens Mac, consistent version, docs migration & rollback; AC-012 |
+| T-019 | E1 | P1 planned | T-002,T-003,T-021 | REQ-004,REQ-011 | Profile/Workspace CRUD через GUI/CLI/TUI, общие настройки и видимость, редакторы оформления, документированные исключения, export/import, remap и restore с сохранением блоков; AC-004,AC-011,AC-013 |
+| T-020 | E4 | P0 planned | T-010,T-014,T-016,T-018,T-019,T-022 | REQ-012,REQ-013 | Регрессия всех AC, сборка GUI/CLI/TUI одной версии, smoke, пользовательские инструкции, миграция и откат; AC-012,AC-013 |
+| T-021 | E0 | P0 planned | T-001 | REQ-012,REQ-013 | Общий вход прикладных операций и точки входа CLI/TUI; один безопасный сценарий через все интерфейсы на fake adapter. Зафиксировать грамматику, версионируемый вывод, TUI-ввод и механизм межпроцессного владения; AC-012,AC-013 |
+| T-022 | E4 | P0 planned | T-010,T-014,T-016,T-018,T-019,T-021 | REQ-013 | Свести evidence E1–E3, проверить матрицу паритета, совместный доступ к состоянию и профилям, изоляцию оформления, CLI без TTY и TUI в псевдотерминале. Все обязательные строки матрицы подтверждены до выпуска; AC-013 |
+
+Для T-004–T-016 и T-019 пользовательские результаты закрываются в том же этапе для GUI, CLI и TUI. В декомпозиции связать общий контракт, три точки входа и evidence по AC-013 с ID задачи. Инфраструктурные изменения проверяются через связанные операции.
 
 Ordering E1 T-019 after T-003 (ID assigned later; no circular dependency). Dependency graph determines execution. Future tasks not decomposed until separate design; E5–E7 in [Roadmap](roadmap.md).

@@ -12,7 +12,7 @@ status: review
 | Secrets | Keychain; opaque references. Existing SSH keys/rclone config remain external, no copied secret bytes in JSON/log/export. Redact sensitive flags, URLs, auth output; disable raw sensitive capture. |
 | Process boundary | No arbitrary shell, argv typed/literal; remote command safely escaped, validate host/path, no host key bypass, no automatic sudo. User-provided code never executed. |
 | RC | Loopback only, unique ephemeral auth/port per attempt, no public bind, no persistent token logs. Failure to secure → no RC or refuse unsupported mode. |
-| Destructive | Exact endpoints, fresh identity and preview, consent bound to digest; root deletion separate textual confirmation. Unknown result requires manual review; no blind retry. |
+| Destructive | GUI, CLI и TUI используют одни и те же exact endpoints, fresh identity, preview и consent digest. Удаление корня требует отдельного текстового подтверждения. Для unknown outcome требуется ручная проверка. Без обязательного согласия CLI завершает операцию до мутации, в том числе без TTY. |
 | Filesystem | Validate names/components; no traversal via archive/stage/links; enforce owned temp roots, restrictive perms, revalidate symlink/broken links before mutate. Cleanup only owned and lease-known resources. |
 | Config updates | Explicit change, backup before write, lock and external drift check; no auto overwrite; recover old config on failed update when validated. |
 | Install | Verified source/integrity/platform, side-by-side version, no unsigned executable auto-run from arbitrary URL. |

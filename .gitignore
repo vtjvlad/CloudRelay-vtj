@@ -5,5 +5,4 @@ dist/
 .build/
 .legacy/
 RcloneMac/.build/
-skills/
 */example/*

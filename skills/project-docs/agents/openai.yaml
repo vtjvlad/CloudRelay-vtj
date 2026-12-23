@@ -1,4 +1,0 @@
-interface:
-  display_name: "Документация и спецификация проекта"
-  short_description: "Рабочая спецификация, ADR, roadmap и чекпоинты"
-  default_prompt: "Используй $project-docs: собери или обнови docs/ и handbook/ по Blueprint, исходникам и проверенным фактам реализации."

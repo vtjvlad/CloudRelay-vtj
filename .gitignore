@@ -6,3 +6,5 @@ dist/
 .legacy/
 RcloneMac/.build/
 */example/*
+*/.DS_Store/*
+.env

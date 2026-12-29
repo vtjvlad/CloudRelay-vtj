@@ -2,7 +2,7 @@
 title: "Контекст проекта"
 status: review
 mvp: true
-source: "../../blueprint/90-context/project-context.md"
+source: "../../blueprint/90-context/project-context-spec.md"
 ---
 
 # Контекст проекта
@@ -18,3 +18,5 @@ Blueprint находится на согласовании. [AS-IS](implementati
 ## Активный этап
 
 E0 Baseline. Начальная задача — T-001. T-021 зависит от T-001. См. [канонический план](../roadmap/stages/README.md).
+
+[Рабочая спецификация](../../docs/README.md) содержит контракты, а [чек-лист](../roadmap/todo-checklist.md) показывает подтверждённые части реализации. Для T-001 сборка текущего GUI подтверждена. Дымовая проверка и общий прикладной вход остаются открытыми.

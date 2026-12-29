@@ -2,7 +2,7 @@
 title: "Реестр расхождений"
 status: review
 mvp: true
-source: "../../blueprint/80-roadmap/drift.md"
+source: "../../blueprint/90-context/project-context-spec.md"
 ---
 
 # Реестр расхождений

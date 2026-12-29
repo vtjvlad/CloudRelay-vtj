@@ -2,7 +2,7 @@
 title: "E0 — Baseline"
 status: review
 mvp: true
-source: "../../../blueprint/80-roadmap/roadmap.md"
+source: "../../../blueprint/80-roadmap/README.md"
 ---
 
 # E0 — Baseline

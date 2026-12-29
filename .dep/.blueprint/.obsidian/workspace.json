@@ -30,7 +30,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "80-roadmap/baseline.md",
+                "file": "80-roadmap/task-structure.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -38,7 +38,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "baseline"
+              "title": "task-structure"
             }
           }
         ],
@@ -208,6 +208,21 @@
   },
   "active": "6b9b20f50a6b19a7",
   "lastOpenFiles": [
+    "80-roadmap/execution-control.md",
+    "80-roadmap/README.md",
+    "60-documentation/main-project-documentation.md",
+    "40-development-guidelines/performance.md",
+    "35-configurations/user-scenarios.md",
+    "30-architecture/principles.md",
+    "15-build-system/artifacts.md",
+    "10-technology/external-tools.md",
+    "00-project/main-rule.md",
+    "README.md",
+    "80-roadmap/todo.md",
+    "90-context/project-context-spec.md",
+    "80-roadmap/statuses.md",
+    "80-roadmap/task-structure.md",
+    "80-roadmap/baseline.md",
     "70-adr/record-creation-rules.md",
     "70-adr/core-principle.md",
     "70-adr/architecture-decision-records.md",
@@ -218,18 +233,6 @@
     "70-adr/ADR-002-product-scope.md",
     "90-context/coverage.md",
     "00-project/requirements.md",
-    "00-project/README.md",
-    "90-context/README.md",
-    "40-development-guidelines/performance.md",
-    "50-user/user-flows.md",
-    "50-user/roles.md",
-    "30-architecture/system-context.md",
-    "15-build-system/release-system.md",
-    "15-build-system/development-workflow.md",
-    "15-build-system/artifacts.md",
-    "15-build-system/build-stages.md",
-    "10-technology/external-tools.md",
-    "00-project/concept.md",
-    "70-adr/decisions.md"
+    "00-project/README.md"
   ]
 }

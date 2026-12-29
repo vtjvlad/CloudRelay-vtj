@@ -2,7 +2,7 @@
 title: "Этапы CloudRelay"
 status: review
 mvp: true
-source: "../../../blueprint/80-roadmap/roadmap.md"
+source: "../../../blueprint/80-roadmap/README.md"
 ---
 
 # Этапы CloudRelay

@@ -11,17 +11,10 @@
             "id": "2d6c2dc70f1df62f",
             "type": "leaf",
             "state": {
-              "type": "markdown",
-              "state": {
-                "file": "handbook/roadmap/traceability.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": null,
-                "propertiesDisplay": null,
-                "inlineTitle": null
-              },
+              "type": "empty",
+              "state": {},
               "icon": "lucide-file",
-              "title": "traceability"
+              "title": "Новая вкладка"
             }
           }
         ]
@@ -193,6 +186,20 @@
   },
   "active": "2d6c2dc70f1df62f",
   "lastOpenFiles": [
+    "blueprint/80-roadmap/roadmap.md",
+    "blueprint/90-context/project-context-spec.md",
+    "blueprint/80-roadmap/task-structure.md",
+    "blueprint/80-roadmap/statuses.md",
+    "blueprint/80-roadmap/execution-control.md",
+    "blueprint/60-documentation/main-project-documentation.md",
+    "blueprint/40-development-guidelines/performance.md",
+    "blueprint/35-configurations/user-scenarios.md",
+    "blueprint/30-architecture/principles.md",
+    "blueprint/15-build-system/artifacts.md",
+    "blueprint/10-technology/external-tools.md",
+    "blueprint/00-project/main-rule.md",
+    "blueprint/80-roadmap/drift.md",
+    "handbook/roadmap/traceability.md",
     "handbook/roadmap/todo-checklist.md",
     "handbook/roadmap/README.md",
     "handbook/roadmap/stages/README.md",
@@ -203,21 +210,7 @@
     "blueprint/50-user/README.md",
     "blueprint/80-roadmap/baseline.md",
     "blueprint/80-roadmap/todo.md",
-    "blueprint/80-roadmap/drift.md",
-    "blueprint/80-roadmap/roadmap.md",
     "blueprint/70-adr/README.md",
-    "blueprint/70-adr/core-principle.md",
-    "blueprint/70-adr/automatic-creation.md",
-    "blueprint/70-adr/record-structure.md",
-    "blueprint/70-adr/record-creation-rules.md",
-    "blueprint/70-adr/architecture-decision-records.md",
-    "blueprint/70-adr/ADR-001-baseline-and-target.md",
-    "blueprint/70-adr/open-questions.md",
-    "blueprint/70-adr/ADR-018-versioned-storage.md",
-    "blueprint/70-adr/ADR-005-local-rclone-and-ssh.md",
-    "blueprint/70-adr/ADR-002-product-scope.md",
-    "handbook/adr/ADR-011-swift.md",
-    "handbook/adr/ADR-008-rclone-management.md",
-    "blueprint/99-terminology/README.md"
+    "blueprint/70-adr/core-principle.md"
   ]
 }

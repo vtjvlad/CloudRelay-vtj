@@ -2,7 +2,7 @@
 title: "E1 — Foundation"
 status: review
 mvp: true
-source: "../../../blueprint/80-roadmap/roadmap.md"
+source: "../../../blueprint/80-roadmap/README.md"
 ---
 
 # E1 — Foundation

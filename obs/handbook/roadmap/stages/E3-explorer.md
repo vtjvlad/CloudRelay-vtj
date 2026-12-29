@@ -2,7 +2,7 @@
 title: "E3 — Explorer"
 status: review
 mvp: true
-source: "../../../blueprint/80-roadmap/roadmap.md"
+source: "../../../blueprint/80-roadmap/README.md"
 ---
 
 # E3 — Explorer

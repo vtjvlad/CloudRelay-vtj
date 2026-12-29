@@ -2,7 +2,7 @@
 title: "Бэклог первого релиза"
 status: review
 mvp: true
-source: "../../.dep/.blueprint/80-roadmap/todo.md"
+source: "../../.dep/.blueprint/80-roadmap/README.md"
 ---
 
 # Бэклог первого релиза

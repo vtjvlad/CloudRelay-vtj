@@ -2,7 +2,7 @@
 title: "E4 — Stabilize MVP"
 status: review
 mvp: true
-source: "../../../blueprint/80-roadmap/roadmap.md"
+source: "../../../blueprint/80-roadmap/README.md"
 ---
 
 # E4 — Stabilize MVP

@@ -2,7 +2,7 @@
 title: "Итог покрытия интервью"
 status: review
 mvp: true
-source: "../../.dep/.blueprint/90-context/coverage.md"
+source: "../../.dep/.blueprint/90-context/project-context-spec.md"
 ---
 
 # Итог покрытия интервью

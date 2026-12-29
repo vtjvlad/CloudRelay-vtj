@@ -2,7 +2,7 @@
 title: "Этапы разработки"
 status: review
 mvp: true
-source: "../../.dep/.blueprint/80-roadmap/roadmap.md"
+source: "../../.dep/.blueprint/80-roadmap/README.md"
 ---
 
 # Этапы разработки

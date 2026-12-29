@@ -2,7 +2,7 @@
 title: "План разработки"
 status: review
 mvp: true
-source: "../../blueprint/80-roadmap/roadmap.md"
+source: "../../blueprint/80-roadmap/README.md"
 ---
 
 # План разработки

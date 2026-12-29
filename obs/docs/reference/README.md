@@ -2,7 +2,7 @@
 title: "Текущая реализация CloudRelay"
 status: review
 mvp: true
-source: "../../blueprint/80-roadmap/baseline.md"
+source: "../../handbook/context/implementation-baseline.md"
 ---
 
 # Текущая реализация CloudRelay

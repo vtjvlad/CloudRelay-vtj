@@ -2,7 +2,7 @@
 title: "E6 — Future Orchestrator"
 status: deferred
 mvp: false
-source: "../../../.dep/.blueprint/80-roadmap/roadmap.md"
+source: "../../../.dep/.blueprint/80-roadmap/README.md"
 ---
 
 # E6 — Future Orchestrator

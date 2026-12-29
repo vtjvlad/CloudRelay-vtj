@@ -2,7 +2,7 @@
 title: "AS-IS — инвентаризация"
 status: review
 mvp: true
-source: "../../blueprint/80-roadmap/baseline.md"
+source: "../../blueprint/90-context/project-context-spec.md"
 ---
 
 # AS-IS — инвентаризация

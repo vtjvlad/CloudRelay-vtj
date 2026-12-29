@@ -18,4 +18,6 @@ status: review
 
 GUI, CLI и TUI передают типизированные запросы общему слою операций. Core и адаптеры отвечают за сборку argv, проверку возможностей, подтверждения и исполнение. Клиентский процесс может работать при закрытом GUI; согласованность записи и планирования определяется [контрактом общего состояния](data-model.md). Core планирует и исполняет задачи; Explorer управляет навигацией/selection и вызывает Core для операций, не запускает параллельные неподконтрольные задачи. Domain не зависит от AppKit и macOS-only API. Transport реализует доступ к узлам и cancellation; RcloneAdapter оборачивает конкретную версию/CLI/RC; Persistence атомарно сохраняет state. MediaKit использует limited read + OS media services. Будущий Worker сможет реализовать тот же Executor interface через протокол отдельно; ни network-daemon, ни публичный API в MVP.
 
-AS-IS в [baseline](../80-roadmap/baseline.md), ключевые разрывы в [drift](../80-roadmap/drift.md).
+AS-IS в [baseline](../../../handbook/context/implementation-baseline.md), ключевые разрывы в [drift](../../../handbook/context/drift.md).
+
+- [Принципы и ограничения архитектуры](principles.md)

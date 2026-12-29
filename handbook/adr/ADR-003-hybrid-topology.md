@@ -2,7 +2,7 @@
 title: "ADR-003 · Гибридная архитектура с автономным Mac, независимыми VPS и необязательным центральным сервером"
 status: review
 mvp: true
-source: "../../.dep/.blueprint/70-adr/ADR-003-hybrid-topology.md"
+source: "../../.dep/.blueprint/prompt.md"
 id: "ADR-003"
 ---
 

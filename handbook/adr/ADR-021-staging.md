@@ -2,7 +2,7 @@
 title: "ADR-021 · Явный staging DAG, verified results и cleanup lease"
 status: review
 mvp: true
-source: "../../.dep/.blueprint/70-adr/ADR-021-staging.md"
+source: "../../.dep/.blueprint/prompt.md"
 id: "ADR-021"
 ---
 

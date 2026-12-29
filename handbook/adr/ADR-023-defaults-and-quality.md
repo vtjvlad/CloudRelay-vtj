@@ -2,7 +2,7 @@
 title: "ADR-023 · Начальные limits/retention/test gates"
 status: review
 mvp: true
-source: "../../.dep/.blueprint/70-adr/ADR-023-defaults-and-quality.md"
+source: "../../.dep/.blueprint/prompt.md"
 id: "ADR-023"
 ---
 

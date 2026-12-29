@@ -1,0 +1,213 @@
+{
+  "main": {
+    "id": "d01afb7fc51f3dd7",
+    "type": "split",
+    "children": [
+      {
+        "id": "a4cf509f355836d8",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "d84d0257cee7d77d",
+            "type": "leaf",
+            "state": {
+              "type": "empty",
+              "state": {},
+              "icon": "lucide-file",
+              "title": "Новая вкладка"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "c3b6f414b73525f9",
+    "type": "split",
+    "children": [
+      {
+        "id": "8fa45050a191d289",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "6eb0515d4037b17b",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Файловый менеджер"
+            }
+          },
+          {
+            "id": "79f654602fc8ae48",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "byRelevance"
+              },
+              "icon": "lucide-search",
+              "title": "Поиск"
+            }
+          },
+          {
+            "id": "d3864c21c19d5e1b",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-bookmark",
+              "title": "Закладки"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "a770326f387d844c",
+    "type": "split",
+    "children": [
+      {
+        "id": "b40a256793da4976",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "c86325b473330793",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Обратные ссылки"
+            }
+          },
+          {
+            "id": "2014a76b28ad8321",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Исходящие ссылки"
+            }
+          },
+          {
+            "id": "140b117339c0a08b",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Теги"
+            }
+          },
+          {
+            "id": "1a196a8c261910d8",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "Все свойства"
+            }
+          },
+          {
+            "id": "7f4c1c53566f0c0e",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Структура"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Меню быстрого перехода": false,
+      "graph:Граф": false,
+      "canvas:Создать новый холст": false,
+      "daily-notes:Сегодняшняя заметка": false,
+      "templates:Вставить шаблон": false,
+      "command-palette:Открыть палитру команд": false,
+      "bases:Создать новую базу": false
+    }
+  },
+  "active": "d84d0257cee7d77d",
+  "lastOpenFiles": [
+    "prompt.md",
+    "80-roadmap/task-structure.md",
+    "80-roadmap/execution-control.md",
+    "80-roadmap/README.md",
+    "60-documentation/main-project-documentation.md",
+    "40-development-guidelines/performance.md",
+    "35-configurations/user-scenarios.md",
+    "30-architecture/principles.md",
+    "15-build-system/artifacts.md",
+    "10-technology/external-tools.md",
+    "00-project/main-rule.md",
+    "README.md",
+    "80-roadmap/todo.md",
+    "90-context/project-context-spec.md",
+    "80-roadmap/statuses.md",
+    "80-roadmap/baseline.md",
+    "70-adr/record-creation-rules.md",
+    "70-adr/core-principle.md",
+    "70-adr/architecture-decision-records.md",
+    "70-adr/automatic-creation.md",
+    "70-adr/record-structure.md",
+    "file:/Users/vtjvlad/Documents/server/blueprint_skillset/example/dep/blueprint/70-adr/architecture-decision-records.md",
+    "70-adr/ADR-001-baseline-and-target.md",
+    "70-adr/ADR-002-product-scope.md",
+    "90-context/coverage.md",
+    "00-project/requirements.md"
+  ]
+}

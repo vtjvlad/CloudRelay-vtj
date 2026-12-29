@@ -2,7 +2,7 @@
 title: "ADR-019 · Durable job state machine; unknownOutcome/locks/consent digest, safe retries"
 status: review
 mvp: true
-source: "../../.dep/.blueprint/70-adr/ADR-019-job-state.md"
+source: "../../.dep/.blueprint/prompt.md"
 id: "ADR-019"
 ---
 

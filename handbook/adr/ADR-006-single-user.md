@@ -2,7 +2,7 @@
 title: "ADR-006 · Один пользователь с различными настраиваемыми профилями"
 status: review
 mvp: true
-source: "../../.dep/.blueprint/70-adr/ADR-006-single-user.md"
+source: "../../.dep/.blueprint/prompt.md"
 id: "ADR-006"
 ---
 

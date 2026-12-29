@@ -16,4 +16,6 @@ status: review
 
 Текущий script объявляет 0.4.0 и ad hoc codesign; README описывает 0.3. Делегировано: единый источник версии и проверка согласованности; не устанавливать в /Applications автоматически, не изменять Homebrew/system rclone. Публичное нотариальное удостоверение/автопубликация отложены. Персональный build может использовать ad hoc; существование signing identity не предполагается. Secrets не попадают в артефакты/fixtures.
 
-[Контракты](../30-architecture/contracts.md), [тесты](../40-development-guidelines/testing.md), [AS-IS](../80-roadmap/baseline.md).
+[Контракты](../30-architecture/contracts.md), [тесты](../40-development-guidelines/testing.md), [AS-IS](../../../handbook/context/implementation-baseline.md).
+
+- [Артефакты и границы сборки](artifacts.md)

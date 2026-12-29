@@ -11,17 +11,10 @@
             "id": "d84d0257cee7d77d",
             "type": "leaf",
             "state": {
-              "type": "markdown",
-              "state": {
-                "file": "00-project/requirements.md",
-                "mode": "preview",
-                "source": false,
-                "backlinks": null,
-                "propertiesDisplay": null,
-                "inlineTitle": null
-              },
+              "type": "empty",
+              "state": {},
               "icon": "lucide-file",
-              "title": "requirements"
+              "title": "Новая вкладка"
             }
           }
         ]
@@ -190,21 +183,31 @@
   },
   "active": "d84d0257cee7d77d",
   "lastOpenFiles": [
-    "00-project/README.md",
-    "00-project/requirements.md",
-    "90-context/coverage.md",
-    "90-context/README.md",
-    "70-adr/ADR-001-baseline-and-target.md",
+    "prompt.md",
+    "80-roadmap/task-structure.md",
+    "80-roadmap/execution-control.md",
+    "80-roadmap/README.md",
+    "60-documentation/main-project-documentation.md",
     "40-development-guidelines/performance.md",
-    "50-user/user-flows.md",
-    "50-user/roles.md",
-    "30-architecture/system-context.md",
-    "15-build-system/release-system.md",
-    "15-build-system/development-workflow.md",
+    "35-configurations/user-scenarios.md",
+    "30-architecture/principles.md",
     "15-build-system/artifacts.md",
-    "15-build-system/build-stages.md",
     "10-technology/external-tools.md",
-    "00-project/concept.md",
-    "70-adr/decisions.md"
+    "00-project/main-rule.md",
+    "README.md",
+    "80-roadmap/todo.md",
+    "90-context/project-context-spec.md",
+    "80-roadmap/statuses.md",
+    "80-roadmap/baseline.md",
+    "70-adr/record-creation-rules.md",
+    "70-adr/core-principle.md",
+    "70-adr/architecture-decision-records.md",
+    "70-adr/automatic-creation.md",
+    "70-adr/record-structure.md",
+    "file:/Users/vtjvlad/Documents/server/blueprint_skillset/example/dep/blueprint/70-adr/architecture-decision-records.md",
+    "70-adr/ADR-001-baseline-and-target.md",
+    "70-adr/ADR-002-product-scope.md",
+    "90-context/coverage.md",
+    "00-project/requirements.md"
   ]
 }

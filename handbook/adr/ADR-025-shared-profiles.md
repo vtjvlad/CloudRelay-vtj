@@ -2,7 +2,7 @@
 title: "ADR-025 · Общие профили для GUI, CLI и TUI с настройками оформления внутри профиля"
 status: review
 mvp: true
-source: "../../.dep/.blueprint/70-adr/ADR-025-shared-profiles.md"
+source: "../../.dep/.blueprint/prompt.md"
 id: "ADR-025"
 ---
 

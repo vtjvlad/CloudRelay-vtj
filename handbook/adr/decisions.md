@@ -2,7 +2,7 @@
 title: "Реестр решений"
 status: review
 mvp: true
-source: "../../.dep/.blueprint/70-adr/decisions.md"
+source: "../../.dep/.blueprint/prompt.md"
 ---
 
 # Реестр решений

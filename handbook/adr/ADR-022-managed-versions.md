@@ -2,7 +2,7 @@
 title: "ADR-022 · Managed versions side-by-side, update/rollback и secure config backup"
 status: review
 mvp: true
-source: "../../.dep/.blueprint/70-adr/ADR-022-managed-versions.md"
+source: "../../.dep/.blueprint/prompt.md"
 id: "ADR-022"
 ---
 

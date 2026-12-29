@@ -9,3 +9,5 @@ status: review
 
 - [Публичная и проектная документация](public-documentation.md)
 - [Ведение документации](maintenance.md)
+
+- [Основная документация и черновики](main-project-documentation.md)

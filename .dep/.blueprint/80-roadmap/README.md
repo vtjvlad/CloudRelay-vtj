@@ -1,12 +1,14 @@
 ---
-title: "Roadmap и сверка"
+title: "Правила ведения Roadmap и TODO"
 status: review
 ---
 
-# Roadmap и сверка
+# Правила ведения Roadmap и TODO
 
+Рабочий [роадмап](../../../handbook/roadmap/development-sequence.md), [таблицы этапов](../../../handbook/roadmap/stages/README.md) и [чек-лист](../../../handbook/roadmap/todo-checklist.md) ведутся в handbook.
 
-- [AS-IS baseline](baseline.md) — статически подтверждённая реализация, не runtime.
-- [Расхождения AS-IS/TO-BE](drift.md) — целевой контракт и предел проверки.
-- [Этапы](roadmap.md) — MVP и будущее.
-- [TODO](todo.md) — зависимости, критерии результата, приоритеты.
+- [Полнота, зависимости и декомпозиция](task-structure.md)
+- [Статусы и доказательства](statuses.md)
+- [Порядок работ, изменения и переход между этапами](execution-control.md)
+
+Согласованные требования и критерии приёмки раскрыты в [Blueprint](../00-project/requirements.md) и [рабочей спецификации](../../../docs/README.md). Рабочий план связывает их с задачами и проверками.

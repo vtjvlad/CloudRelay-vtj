@@ -41,4 +41,4 @@ status: review
 2. Explorer read → endpoint adapter → cache/PaneState; mutation selection snapshot → Core plan → queue → progress/refresh relevant parent.
 3. Recovery loads durable state before scheduling; recheck running IDs/identity and postconditions; unknown blocks. Future remote executor implements Transport/JobEngine boundary; protocol deferred.
 
-[Модель](data-model.md), [профили](../35-configurations/profiles.md), [TODO](../80-roadmap/todo.md): T-001–T-017.
+[Модель](data-model.md), [профили](../35-configurations/profiles.md), [TODO](../../../handbook/roadmap/todo-checklist.md): T-001–T-017.

@@ -18,7 +18,7 @@ draft → queued → waitingDependencies/ready → starting → running → succ
 - History: executor, snapshot, submitted/started/finished, attempts, bytes/elapsed/peak/average при наличии, per-file stats, exit/outcome и log ref. Отчёт содержит частичный результат и ошибку.
 - Exit приложения: warn, ожидать/остановить; flush durable queue. Persistent Worker не MVP.
 
-**Приёмка:** concurrency cap, зависимость и fail blocked; crash после start без доказанного итога не дублирует job; transient safe copy retry; sync после disconnect требует manual; история после restart; telemetry failure отделён от outcome. [Модель](../30-architecture/data-model.md), [контракты](../30-architecture/contracts.md), [TODO](../80-roadmap/todo.md): T-008,T-009,T-010,T-017.
+**Приёмка:** concurrency cap, зависимость и fail blocked; crash после start без доказанного итога не дублирует job; transient safe copy retry; sync после disconnect требует manual; история после restart; telemetry failure отделён от outcome. [Модель](../30-architecture/data-model.md), [контракты](../30-architecture/contracts.md), [TODO](../../../handbook/roadmap/todo-checklist.md): T-008,T-009,T-010,T-017.
 
 ## Таблица переходов состояния
 

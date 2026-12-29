@@ -2,7 +2,7 @@
 title: "ADR-013 · Keychain для секретов CloudRelay; ссылки на внешние SSH/rclone-конфиги; импорт/экспорт без секретов по умолчанию; резервное копирование перед изменением"
 status: review
 mvp: true
-source: "../../.dep/.blueprint/70-adr/ADR-013-secrets.md"
+source: "../../.dep/.blueprint/prompt.md"
 id: "ADR-013"
 ---
 

@@ -2,7 +2,7 @@
 title: "ADR-016 · Делегировать оставшееся техническое проектирование"
 status: review
 mvp: true
-source: "../../.dep/.blueprint/70-adr/ADR-016-delegated-design.md"
+source: "../../.dep/.blueprint/prompt.md"
 id: "ADR-016"
 ---
 

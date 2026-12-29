@@ -2,7 +2,7 @@
 title: "Открытые и отложенные вопросы"
 status: review
 mvp: true
-source: "../../.dep/.blueprint/70-adr/open-questions.md"
+source: "../../.dep/.blueprint/prompt.md"
 ---
 
 # Открытые и отложенные вопросы

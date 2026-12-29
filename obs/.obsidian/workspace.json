@@ -1,0 +1,223 @@
+{
+  "main": {
+    "id": "5f688c4c265d6d1e",
+    "type": "split",
+    "children": [
+      {
+        "id": "e6052f439ed0ce93",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "2d6c2dc70f1df62f",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "handbook/roadmap/todo-checklist.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": null,
+                "propertiesDisplay": null,
+                "inlineTitle": null
+              },
+              "icon": "lucide-file",
+              "title": "todo-checklist"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "67cb4b39d191dfe8",
+    "type": "split",
+    "children": [
+      {
+        "id": "85a1de25fac5eac9",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "281906ffb8413805",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Файловый менеджер"
+            }
+          },
+          {
+            "id": "26ae3d6144d8fd23",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "byRelevance"
+              },
+              "icon": "lucide-search",
+              "title": "Поиск"
+            }
+          },
+          {
+            "id": "5657cc4cee4416d9",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-bookmark",
+              "title": "Закладки"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "c29f82e9a204ea5a",
+    "type": "split",
+    "children": [
+      {
+        "id": "4e8f2093769a718c",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "3e704d8d3ddb10a9",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "blueprint/70-adr/README.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Обратные ссылки"
+            }
+          },
+          {
+            "id": "23f9bf6113e9b058",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "blueprint/70-adr/README.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Исходящие ссылки"
+            }
+          },
+          {
+            "id": "6d7d4446d0e15fba",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Теги"
+            }
+          },
+          {
+            "id": "93ed5022ff43c7ae",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "Все свойства"
+            }
+          },
+          {
+            "id": "549c32fd800960ab",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "blueprint/70-adr/README.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Структура"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Меню быстрого перехода": false,
+      "graph:Граф": false,
+      "canvas:Создать новый холст": false,
+      "daily-notes:Сегодняшняя заметка": false,
+      "templates:Вставить шаблон": false,
+      "command-palette:Открыть палитру команд": false,
+      "bases:Создать новую базу": false
+    }
+  },
+  "active": "2d6c2dc70f1df62f",
+  "lastOpenFiles": [
+    "handbook/roadmap/traceability.md",
+    "handbook/roadmap/todo-checklist.md",
+    "handbook/roadmap/mvp-backlog.md",
+    "docs/00-project/requirements.md",
+    "docs/00-project/README.md",
+    "docs/README.md",
+    "blueprint/99-terminology/README.md",
+    "blueprint/80-roadmap/roadmap.md",
+    "blueprint/90-context/project-context-spec.md",
+    "blueprint/80-roadmap/task-structure.md",
+    "blueprint/80-roadmap/statuses.md",
+    "blueprint/80-roadmap/execution-control.md",
+    "blueprint/60-documentation/main-project-documentation.md",
+    "blueprint/40-development-guidelines/performance.md",
+    "blueprint/35-configurations/user-scenarios.md",
+    "blueprint/30-architecture/principles.md",
+    "blueprint/15-build-system/artifacts.md",
+    "blueprint/10-technology/external-tools.md",
+    "blueprint/00-project/main-rule.md",
+    "blueprint/80-roadmap/drift.md",
+    "handbook/roadmap/README.md",
+    "handbook/roadmap/stages/README.md",
+    "handbook/adr/ADR-001-baseline-and-target.md",
+    "blueprint/40-development-guidelines/README.md",
+    "blueprint/40-development-guidelines/testing.md",
+    "blueprint/50-user/terminal.md"
+  ]
+}

@@ -2,7 +2,7 @@
 title: "ADR-017 · Typed Domain/Transport/RcloneAdapter/Core/Explorer/Media/Persistence boundaries, macOS 13+ и SwiftPM"
 status: review
 mvp: true
-source: "../../.dep/.blueprint/70-adr/ADR-017-module-boundaries.md"
+source: "../../.dep/.blueprint/prompt.md"
 id: "ADR-017"
 ---
 

@@ -2,7 +2,7 @@
 title: "ADR-012 · JSON/plist для локального состояния"
 status: review
 mvp: true
-source: "../../.dep/.blueprint/70-adr/ADR-012-local-storage.md"
+source: "../../.dep/.blueprint/prompt.md"
 id: "ADR-012"
 ---
 

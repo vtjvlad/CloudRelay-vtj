@@ -2,7 +2,7 @@
 title: "ADR-011 · Swift: UI SwiftUI/AppKit, Core и Explorer на Swift, внешний rclone CLI/RC"
 status: review
 mvp: true
-source: "../../.dep/.blueprint/70-adr/ADR-011-swift.md"
+source: "../../.dep/.blueprint/prompt.md"
 id: "ADR-011"
 ---
 

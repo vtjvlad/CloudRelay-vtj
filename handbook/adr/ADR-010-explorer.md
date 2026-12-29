@@ -2,7 +2,7 @@
 title: "ADR-010 · Полнофункциональный Explorer: вкладки, две панели, представления, операции, drag-and-drop, медиа, ссылки, поиск, batch, конфликты, кэш и очередь Core"
 status: review
 mvp: true
-source: "../../.dep/.blueprint/70-adr/ADR-010-explorer.md"
+source: "../../.dep/.blueprint/prompt.md"
 id: "ADR-010"
 ---
 

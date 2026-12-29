@@ -8,7 +8,8 @@ status: review
 
 | Область | Выбор MVP |
 |---|---|
-| UI | SwiftUI + AppKit, QuickLook, AVFoundation, ImageIO, UTType |
+| macOS GUI | SwiftUI + AppKit, Quick Look, AVFoundation, ImageIO, UTType |
+| CLI и TUI | Swift и общие сервисы CloudRelay. Парсер команд, TUI-библиотека и конкретные зависимости уточняются в T-021 |
 | Ядро | Swift/Foundation, SwiftPM modules, concurrency actors |
 | Движок | Внешний rclone CLI + аутентифицированный loopback RC |
 | SSH | Системный OpenSSH, Process adapter, текущие ключи и конфиг |

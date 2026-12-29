@@ -13,7 +13,7 @@ source: "../prompt.md"
 | REQ-001 | Local rclone, несколько SSH-профилей, диагностика и независимый режим Mac | ADR-003,005,011 | [Исполнение](../20-features/execution.md): отказ VPS не блокирует локальную задачу |
 | REQ-002 | Несколько версий rclone, stable/beta, config, remotes, auth, install/update/rollback Mac/VPS | ADR-008 | [Manager](../20-features/rclone-manager.md): смена версии без перезаписи рабочей |
 | REQ-003 | Basic/Advanced/Expert, версионные параметры, preview команды | ADR-009 | [Команды](../20-features/commands.md): корректный argv и проверки риска |
-| REQ-004 | Connection, Rclone, Transfer, Filter, Task, Workspace и импорт/экспорт | ADR-006,007,012,013 | [Профили](../20-features/profiles.md): ссылки и revision сохраняются |
+| REQ-004 | Общие для GUI, CLI и TUI профили Connection, Rclone, Transfer, Filter, Task, Workspace и их импорт/экспорт. Функции, видимость и подключения настраиваются в общем профиле. Оформление и необходимые несовместимые параметры привязаны к конкретному интерфейсу в рамках этого профиля. | ADR-006,007,012,013,025 | [Правила профилей](../35-configurations/profiles.md), [операции](../20-features/profiles.md), AC-004 и AC-013 |
 | REQ-005 | Постоянная очередь, параллелизм, зависимости, приоритеты, контроль, retries, recovery | ADR-014 | [Задачи](../20-features/tasks.md): restart, stop и неопределённый исход |
 | REQ-006 | Общий и файловый мониторинг, история, логи | ADR-014 | [Задачи](../20-features/tasks.md): telemetry отдельно от outcome |
 | REQ-007 | Ручной/автоматический маршрут, staging, multi-destination | ADR-015 | [Маршруты](../20-features/routing.md): DAG, preview, частичный отказ |
@@ -22,5 +22,6 @@ source: "../prompt.md"
 | REQ-010 | Фото/видео, Quick Look, метаданные, кэш | ADR-010 | [Медиа](../20-features/media.md): bounded preview, отмена, fallback |
 | REQ-011 | JSON/plist, Keychain, backup, сохранение внешних configs, export без secrets | ADR-012,013 | [Модель](../30-architecture/data-model.md), [безопасность](../30-architecture/security.md) |
 | REQ-012 | Модульный Swift UI/Core/Explorer, возможность следующего этапа без обязательного Worker | ADR-003,004,011 | [Архитектура](../30-architecture/README.md), [сборка](../15-build-system/README.md) |
+| REQ-013 | Полный функциональный паритет macOS GUI, CLI и интерактивного TUI в MVP и при каждом последующем изменении пользовательской возможности | ADR-024 | [Терминальный интерфейс](../50-user/terminal.md), AC-013: общие операции, результаты и ограничения безопасности, проверенные во всех трёх интерфейсах |
 
 [Трассировка](../90-context/traceability.md) и [TODO](../80-roadmap/todo.md).

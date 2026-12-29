@@ -16,3 +16,4 @@ status: review
 | FEAT-006 | REQ-007 | [Маршрутизация](routing.md) |
 | FEAT-007 | REQ-008,REQ-009 | [Explorer](explorer.md) |
 | FEAT-008 | REQ-010 | [Медиа](media.md) |
+| FEAT-009 | REQ-013, сквозной паритет GUI/CLI/TUI | [Терминальный интерфейс](../50-user/terminal.md) |

@@ -189,6 +189,22 @@ private struct Meter: View {
                     }
                     FieldShell("To", icon: "arrow.down.right.square") {
                         TextField("Destination path or remote:path", text: $m.destination).textFieldStyle(.plain)
+                        Button {
+                            let panel = NSOpenPanel()
+                            panel.title = "Choose a destination folder on this Mac"
+                            panel.prompt = "Download here"
+                            panel.canChooseDirectories = true
+                            panel.canChooseFiles = false
+                            panel.allowsMultipleSelection = false
+                            if panel.runModal() == .OK, let url = panel.url {
+                                m.destination = url.path
+                                m.operation = "copy"
+                            }
+                        } label: {
+                            Label("Mac folder", systemImage: "arrow.down.to.line")
+                        }
+                        .buttonStyle(RelayButton())
+                        .help("Choose where to download the selected source")
                         remoteMenu($m.destination)
                     }
                     Divider().opacity(0.55)

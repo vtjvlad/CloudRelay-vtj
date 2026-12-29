@@ -1,7 +1,7 @@
 ---
-title: "Цели, акторы и границы"
+title: Цели, акторы и границы
 status: review
-source: "../prompt.md"
+source: ../prompt.md
 ---
 
 # Цели и границы

@@ -13,15 +13,15 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "handbook/context/verification.md",
-                "mode": "source",
+                "file": "blueprint/00-project/scope.md",
+                "mode": "preview",
                 "source": false,
                 "backlinks": null,
                 "propertiesDisplay": null,
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "verification"
+              "title": "scope"
             }
           }
         ]
@@ -193,10 +193,13 @@
   },
   "active": "2d6c2dc70f1df62f",
   "lastOpenFiles": [
+    "docs/20-features/execution/README.md",
+    "handbook/roadmap/stages/E0-baseline.md",
+    "handbook/roadmap/stages/README.md",
     "handbook/roadmap/todo-checklist.md",
     "handbook/roadmap/traceability.md",
+    "handbook/context/verification.md",
     "handbook/context/README.md",
-    "handbook/roadmap/stages/E0-baseline.md",
     "handbook/roadmap/development-sequence.md",
     "handbook/roadmap/README.md",
     "handbook/roadmap/mvp-backlog.md",
@@ -215,9 +218,6 @@
     "blueprint/30-architecture/principles.md",
     "blueprint/15-build-system/artifacts.md",
     "blueprint/10-technology/external-tools.md",
-    "blueprint/00-project/main-rule.md",
-    "blueprint/80-roadmap/drift.md",
-    "handbook/roadmap/stages/README.md",
-    "handbook/adr/ADR-001-baseline-and-target.md"
+    "blueprint/00-project/main-rule.md"
   ]
 }

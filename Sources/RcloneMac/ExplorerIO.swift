@@ -1,3 +1,4 @@
+import CloudRelayDomain
 import Foundation
 
 struct ExplorerError: LocalizedError {
@@ -176,5 +177,14 @@ struct ExplorerIO: Hashable {
                 throw error
             }
         }
+    }
+}
+
+extension ExplorerIO: RemoteCatalogAdapter {
+    func listRemotes() async throws -> [String] {
+        let data = try await run(["listremotes"])
+        return String(decoding: data, as: UTF8.self)
+            .split(whereSeparator: \.isNewline)
+            .map(String.init)
     }
 }

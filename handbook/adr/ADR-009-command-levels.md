@@ -2,7 +2,7 @@
 title: "ADR-009 · Basic + Advanced + Expert; параметры зависят от выбранной версии rclone"
 status: review
 mvp: true
-source: "../../.dep/.blueprint/70-adr/ADR-009-command-levels.md"
+source: "../../.dep/.blueprint/prompt.md"
 id: "ADR-009"
 ---
 

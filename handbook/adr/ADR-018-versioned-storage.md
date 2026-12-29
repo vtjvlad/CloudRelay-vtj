@@ -2,7 +2,7 @@
 title: "ADR-018 · Versioned JSON envelope, atomic replace, backups и opaque refs"
 status: review
 mvp: true
-source: "../../.dep/.blueprint/70-adr/ADR-018-versioned-storage.md"
+source: "../../.dep/.blueprint/prompt.md"
 id: "ADR-018"
 ---
 

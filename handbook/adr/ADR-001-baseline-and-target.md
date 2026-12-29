@@ -2,7 +2,7 @@
 title: "ADR-001 · AS-IS + TO-BE"
 status: review
 mvp: true
-source: "../../.dep/.blueprint/70-adr/ADR-001-baseline-and-target.md"
+source: "../../.dep/.blueprint/prompt.md"
 id: "ADR-001"
 ---
 

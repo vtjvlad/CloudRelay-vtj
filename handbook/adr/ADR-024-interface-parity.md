@@ -2,7 +2,7 @@
 title: "ADR-024 · GUI, CLI и TUI развиваются параллельно с полным функциональным паритетом"
 status: review
 mvp: true
-source: "../../.dep/.blueprint/70-adr/ADR-024-interface-parity.md"
+source: "../../.dep/.blueprint/prompt.md"
 id: "ADR-024"
 ---
 

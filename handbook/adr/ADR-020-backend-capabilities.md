@@ -2,7 +2,7 @@
 title: "ADR-020 · Backend capability gating, typed endpoints и безопасная link/conflict identity"
 status: review
 mvp: true
-source: "../../.dep/.blueprint/70-adr/ADR-020-backend-capabilities.md"
+source: "../../.dep/.blueprint/prompt.md"
 id: "ADR-020"
 ---
 

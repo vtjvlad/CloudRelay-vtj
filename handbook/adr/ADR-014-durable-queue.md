@@ -2,7 +2,7 @@
 title: "ADR-014 · Постоянная очередь Core, параллелизм, приоритеты, управление состояниями, retries, восстановление, история, мониторинг, зависимости"
 status: review
 mvp: true
-source: "../../.dep/.blueprint/70-adr/ADR-014-durable-queue.md"
+source: "../../.dep/.blueprint/prompt.md"
 id: "ADR-014"
 ---
 

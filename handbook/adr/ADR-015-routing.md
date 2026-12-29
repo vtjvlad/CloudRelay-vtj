@@ -2,7 +2,7 @@
 title: "ADR-015 · Ручная и автоматическая маршрутизация + промежуточные хранилища и multi-destination"
 status: review
 mvp: true
-source: "../../.dep/.blueprint/70-adr/ADR-015-routing.md"
+source: "../../.dep/.blueprint/prompt.md"
 id: "ADR-015"
 ---
 

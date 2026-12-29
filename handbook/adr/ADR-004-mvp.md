@@ -2,7 +2,7 @@
 title: "ADR-004 · MVP = Core + Explorer; Worker, Orchestrator и Server позже"
 status: review
 mvp: true
-source: "../../.dep/.blueprint/70-adr/ADR-004-mvp.md"
+source: "../../.dep/.blueprint/prompt.md"
 id: "ADR-004"
 ---
 

@@ -1,6 +1,9 @@
 # Handbook: ADR, roadmap, checkpoints и evidence
 
 ## ADR
+
+Рабочие записи, реестр и связанные открытые вопросы находятся в `handbook/adr/`. В `.dep/.blueprint/70-adr/` хранятся правила ведения журнала. При актуализации обновляй существующий журнал и сохраняй его ID. Перед подготовкой новой записи получи подтверждение владельца, затем подготовь черновик. Финальная запись оформляется после согласования.
+
 Отдельная запись для существенного решения, не для каждой правки: ID, date, status, context/problem, alternatives + criteria, solution/rationale, consequences/risks, affected docs/tasks и source consent. При переносе не придумывай отсутствующие альтернативы/дату. Owner decisions сохраняют accepted; делегированная детализация review/proposed, не явное одобрение итогового документа. ADR index с реальными ссылками.
 
 ## Roadmap

@@ -14,7 +14,7 @@
 | 40-development | этапность, coding rules, strategy unit/integration/e2e, performance/compatibility budgets и проверяемые показатели |
 | 50-user | фактические и согласованные целевые CLI/GUI/API с явным статусом, действия/permissions, entrypoint, input controls/flags, transitions, error/empty/loading, примеры |
 | 60-documentation | разграничение исходного Blueprint, рабочей спеки docs/, процессного handbook/, актуального runtime reference; обновление и согласование |
-| 70-adr | устойчивые ID, альтернативы, последствия, обоснование, подтверждение; открытые решения |
+| 70-adr | назначение журнала, условия создания, структура записи, согласование и ссылка на действующий журнал в handbook/adr |
 | 80-roadmap | этапы/подэтапы/checkpoints, задача/зависимости/AC, AS-IS evidence, deferred → будущий этап |
 | 90-context, 99-terminology | индексы знаний и связей, matrix coverage, baseline, следующее действие, конкретные термины |
 

@@ -2,7 +2,7 @@
 title: "ADR-007 · Шесть независимых типов профилей: Connection, Rclone, Transfer, Filter, Task, Workspace"
 status: review
 mvp: true
-source: "../../.dep/.blueprint/70-adr/ADR-007-profile-types.md"
+source: "../../.dep/.blueprint/prompt.md"
 id: "ADR-007"
 ---
 

@@ -2,7 +2,7 @@
 title: "ADR-008 · Полное управление rclone: выбор, несколько версий, конфигурации/remotes, авторизация, установка, обновление, stable/beta, откат, Mac/VPS"
 status: review
 mvp: true
-source: "../../.dep/.blueprint/70-adr/ADR-008-rclone-management.md"
+source: "../../.dep/.blueprint/prompt.md"
 id: "ADR-008"
 ---
 

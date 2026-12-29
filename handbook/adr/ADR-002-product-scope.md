@@ -2,7 +2,7 @@
 title: "ADR-002 · CloudRelay = Rclone GUI + Cloud Manager + Cloud Orchestrator"
 status: review
 mvp: true
-source: "../../.dep/.blueprint/70-adr/ADR-002-product-scope.md"
+source: "../../.dep/.blueprint/prompt.md"
 id: "ADR-002"
 ---
 

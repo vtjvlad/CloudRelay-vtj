@@ -2,7 +2,7 @@
 title: "ADR-005 · Локальный rclone + улучшенный SSH в MVP"
 status: review
 mvp: true
-source: "../../.dep/.blueprint/70-adr/ADR-005-local-rclone-and-ssh.md"
+source: "../../.dep/.blueprint/prompt.md"
 id: "ADR-005"
 ---
 

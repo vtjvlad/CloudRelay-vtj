@@ -23,7 +23,7 @@ CloudRelay — персональное приложение с тремя ин�
 | [40-development-guidelines](40-development-guidelines/README.md) | Разработка, тесты и производительность |
 | [50-user](50-user/README.md) | UI и пути пользователя |
 | [60-documentation](60-documentation/README.md) | Поддержка документации |
-| [70-adr](70-adr/README.md) | Принятые и делегированные решения |
+| [70-adr](70-adr/README.md) | Правила ведения журнала ADR |
 | [80-roadmap](80-roadmap/README.md) | AS-IS, расхождения, план и TODO |
 | [90-context](90-context/README.md) | Покрытие, трассировка, проверка |
 | [99-terminology](99-terminology/README.md) | Глоссарий |

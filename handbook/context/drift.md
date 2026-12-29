@@ -13,8 +13,8 @@ source: "../../.dep/.blueprint/80-roadmap/drift.md"
 |---|---|---|---|
 | DRIFT-001 | REQ-001,REQ-012 independent executors | Model/ExplorerIO single host, binary, connection | Нельзя независимо browse/run; T-001,T-004 |
 | DRIFT-002 | REQ-002 versions/config/remotes manager | Engine only binary path/listremotes; no dedicated manager | T-005,T-006 |
-| DRIFT-003 | REQ-003 versioned command compiler | ArgumentEditor blocked-prefix long flags, hardcoded basic operations | T-007 |
-| DRIFT-004 | REQ-004,REQ-011 durable profiles/secret refs | Поля Model и AppStorage для tiles/icon size, общего хранилища профилей в baseline нет | T-002,T-003,T-019: общий профиль и привязанные блоки оформления по ADR-025 |
+| DRIFT-003 | REQ-003 versioned command compiler | Фиксированные Copy/Sync/Move, визуальные и ручные параметры rclone, исключения источника | T-007 |
+| DRIFT-004 | REQ-004,REQ-011 durable profiles/secret refs | Сессионные поля Model. AppStorage хранит настройки Explorer и оформления Dashboard, включая ширину боковой панели. Общее хранилище профилей ADR-025 остаётся задачей. | T-002,T-003,T-019: общий профиль и привязанные блоки оформления по ADR-025 |
 | DRIFT-005 | REQ-005,REQ-006 persistent multi-job | Model one Process, in-memory queue, removeFirst before start, termination auto-next | Crash loses state, no retry DAG; T-008,T-009,T-010 |
 | DRIFT-006 | REQ-001,REQ-005 explicit unknown outcome | SSH stop/quit detects unconfirmed stop, termination handler uses exit status of process | No durable certainty model; T-004,T-008,T-017 |
 | DRIFT-007 | REQ-007 route/stage/multi-destination | Engine both paths executed by same host; Explorer direct stream independent | Cross-host DAG absent; T-011 |

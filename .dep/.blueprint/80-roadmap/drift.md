@@ -11,8 +11,8 @@ status: review
 |---|---|---|---|
 | DRIFT-001 | REQ-001,REQ-012 independent executors | Model/ExplorerIO single host, binary, connection | Нельзя независимо browse/run; T-001,T-004 |
 | DRIFT-002 | REQ-002 versions/config/remotes manager | Engine only binary path/listremotes; no dedicated manager | T-005,T-006 |
-| DRIFT-003 | REQ-003 versioned command compiler | ArgumentEditor blocked-prefix long flags, hardcoded basic operations | T-007 |
-| DRIFT-004 | REQ-004,REQ-011 durable profiles/secret refs | Поля Model и AppStorage для tiles/icon size, общего хранилища профилей в baseline нет | T-002,T-003,T-019: общий профиль и привязанные блоки оформления по ADR-025 |
+| DRIFT-003 | REQ-003 versioned command compiler | Фиксированные Copy/Sync/Move, визуальные и ручные параметры rclone, исключения источника | T-007 |
+| DRIFT-004 | REQ-004,REQ-011 durable profiles/secret refs | Сессионные поля Model. AppStorage хранит настройки Explorer и оформления Dashboard, включая ширину боковой панели. Общее хранилище профилей ADR-025 остаётся задачей. | T-002,T-003,T-019: общий профиль и привязанные блоки оформления по ADR-025 |
 | DRIFT-005 | REQ-005,REQ-006 persistent multi-job | Model one Process, in-memory queue, removeFirst before start, termination auto-next | Crash loses state, no retry DAG; T-008,T-009,T-010 |
 | DRIFT-006 | REQ-001,REQ-005 explicit unknown outcome | SSH stop/quit detects unconfirmed stop, termination handler uses exit status of process | No durable certainty model; T-004,T-008,T-017 |
 | DRIFT-007 | REQ-007 route/stage/multi-destination | Engine both paths executed by same host; Explorer direct stream independent | Cross-host DAG absent; T-011 |
@@ -25,3 +25,7 @@ status: review
 | DRIFT-014 | REQ-013, ADR-024: паритет GUI/CLI/TUI | Корневой SwiftPM target запускает GUI. Исторический Python CLI поставлялся отдельно | Спроектировать общий вход и подключать терминальные операции на E1–E3; T-021,T-022 |
 
 Do not delete current baseline or claim existing features work from declaration. Establish tests before replacing modules. [TODO](todo.md).
+
+## Выбор папки назначения и SSH
+
+**DRIFT-015** — REQ-001, REQ-007. Выбор папки Mac сохраняет SSH host, поэтому при SSH rclone интерпретирует полученный путь на VPS. В T-001 проверить локальный сценарий. Привязка пути к исполнителю входит в T-004 и T-011. [Справка по выбору папки](../../../docs/reference/mac-folder-download.md).

@@ -15,6 +15,6 @@ source: "../../.dep/.blueprint/15-build-system/README.md"
 4. Проверить подпись, согласованность версий, открытие .app, CLI без открытого GUI и TUI в терминале. Проверить миграцию на копии пользовательских данных и выполнить local-only, disposable SSH и remote smoke tests.
 5. Обновить changelog и docs, сохранить предыдущий артефакт для rollback.
 
-Текущий script объявляет 0.4.0 и ad hoc codesign; README описывает 0.3. Делегировано: единый источник версии и проверка согласованности; не устанавливать в /Applications автоматически, не изменять Homebrew/system rclone. Публичное нотариальное удостоверение/автопубликация отложены. Персональный build может использовать ad hoc; существование signing identity не предполагается. Secrets не попадают в артефакты/fixtures.
+На ревизии `c354b97` успешно выполнен `swift build` на macOS для текущего GUI target. Проверки запуска и упаковки релиза относятся к E0 и E4. Текущий script объявляет 0.4.0 и ad hoc codesign; README описывает 0.3. Делегировано: единый источник версии и проверка согласованности; не устанавливать в /Applications автоматически, не изменять Homebrew/system rclone. Публичное нотариальное удостоверение/автопубликация отложены. Персональный build может использовать ad hoc; существование signing identity не предполагается. Secrets не попадают в артефакты/fixtures.
 
 [Контракты](../20-architecture/contracts.md), [тесты](../40-development/testing.md), [AS-IS](../../handbook/context/implementation-baseline.md).

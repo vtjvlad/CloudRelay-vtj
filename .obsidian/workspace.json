@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "docs/00-project/README.md",
+                "file": "handbook/adr/ADR-025-shared-profiles.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -21,7 +21,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "README"
+              "title": "ADR-025-shared-profiles"
             }
           }
         ]
@@ -66,8 +66,24 @@
               "icon": "lucide-bookmark",
               "title": "Закладки"
             }
+          },
+          {
+            "id": "2f372026fc0563f4",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Файловый менеджер"
+            }
           }
-        ]
+        ],
+        "currentTab": 2
       }
     ],
     "direction": "horizontal",
@@ -176,8 +192,10 @@
       "bases:Создать новую базу": false
     }
   },
-  "active": "f58bb3b789b6a85d",
+  "active": "d5770652b0742218",
   "lastOpenFiles": [
+    "docs/reference/transfer-options.md",
+    "docs/00-project/README.md",
     "docs/README.md",
     "handbook/README.md",
     "handbook/adr/decisions.md"

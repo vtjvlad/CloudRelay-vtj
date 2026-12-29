@@ -27,3 +27,15 @@ REQ-008,REQ-009. Владелец выбирает независимые locati
 Folder generation исключает старый результат после навигации; loading/empty/offline/error различаются. Cached listing помечается stale, mutation требует fresh check. Batch допускает partial result, не объявлять весь результат success; отмена останавливает новые элементы, текущий требует outcome. Не разрешать move папки в собственное поддерево даже через известный alias. Permission/capability errors показывают доступные действия. Во время фоновой задачи unrelated panes доступны, mutating конфликтующие endpoints locked.
 
 **Приёмка:** две панели Mac/VPS, вкладки Drive, четыре представления, поиск по всем полям; DnD за пределы приложения/между панелями; batch rename, конфликт Skip/Replace/Keep both; видны local alias/symlink/broken и cloud shortcut/duplicate (fixture + supported remote), работа открытия, не deleting target link. [Медиа](../media/README.md), [контракты](../../20-architecture/contracts.md), [TODO](../../../handbook/roadmap/mvp-backlog.md): T-012,T-013,T-014,T-017.
+
+- [Навигация по расположениям](navigate.md)
+
+- [Копирование и перенос файлов](transfer.md)
+
+- [Переименование файлов](rename.md)
+
+- [Удаление файлов и папок](delete.md)
+
+- [Открытие ссылки](resolve-link.md)
+
+- [Создание папки](create-folder.md)

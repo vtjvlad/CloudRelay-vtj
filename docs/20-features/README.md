@@ -18,3 +18,5 @@ source: "../../.dep/.blueprint/20-features/README.md"
 | FEAT-007 | REQ-008,REQ-009 | [Explorer](explorer/README.md) |
 | FEAT-008 | REQ-010 | [Медиа](media/README.md) |
 | FEAT-009 | REQ-013, сквозной паритет GUI/CLI/TUI | [Терминальный интерфейс](../50-terminal/shared-contract.md) |
+
+[Возможности после MVP](deferred/README.md).

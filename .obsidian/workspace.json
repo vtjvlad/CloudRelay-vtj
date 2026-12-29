@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "skills/project-docs/SKILL.md",
+                "file": "handbook/roadmap/mvp-backlog.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -21,7 +21,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "SKILL"
+              "title": "mvp-backlog"
             }
           }
         ]
@@ -102,7 +102,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "skills/project-docs/SKILL.md",
+                "file": "handbook/roadmap/mvp-backlog.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -121,7 +121,7 @@
             "state": {
               "type": "outgoing-link",
               "state": {
-                "file": "skills/project-docs/SKILL.md",
+                "file": "handbook/roadmap/mvp-backlog.md",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               },
@@ -164,7 +164,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "skills/project-docs/SKILL.md",
+                "file": "handbook/roadmap/mvp-backlog.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
@@ -191,8 +191,27 @@
       "bases:Создать новую базу": false
     }
   },
-  "active": "069ce7cf47a76632",
+  "active": "34c6a1ecd78be196",
   "lastOpenFiles": [
+    "handbook/roadmap/README.md",
+    "handbook/roadmap/todo-checklist.md",
+    "handbook/roadmap/traceability.md",
+    "handbook/README.md",
+    "skills/project-docs/SKILL.md",
+    "docs/20-features/deferred/README.md",
+    "docs/20-features/deferred",
+    "docs/20-features/explorer/create-folder.md",
+    "docs/20-features/explorer/resolve-link.md",
+    "docs/20-features/explorer/delete.md",
+    "docs/20-features/explorer/rename.md",
+    "docs/20-features/explorer/transfer.md",
+    "docs/20-features/explorer/navigate.md",
+    "docs/20-features/tasks/observe.md",
+    "docs/20-features/tasks/control.md",
+    "docs/20-features/tasks/recover.md",
+    "docs/20-features/tasks/submit.md",
+    "docs/20-features/rclone-manager/edit-remote.md",
+    "docs/20-features/rclone-manager/select-version.md",
     "handbook/roadmap/stages/E5-future-worker.md",
     "handbook/roadmap/stages/README.md",
     "handbook/roadmap/stages/E7-future-server.md",
@@ -201,25 +220,7 @@
     "handbook/roadmap/stages/E3-explorer.md",
     "handbook/roadmap/stages/E2-core.md",
     "handbook/roadmap/stages/E1-foundation.md",
-    "handbook/roadmap/stages/E0-baseline.md",
-    "handbook/roadmap/traceability.md",
-    "handbook/roadmap/todo-checklist.md",
     "handbook/roadmap/stages",
-    "handbook/roadmap/mvp-backlog.md",
-    "handbook/roadmap/development-sequence.md",
-    "handbook/roadmap/README.md",
-    "handbook/context/verification.md",
-    "handbook/context/public-documentation.md",
-    "handbook/context/project.md",
-    "handbook/context/implementation-baseline.md",
-    "handbook/context/drift.md",
-    "handbook/context/documentation-maintenance.md",
-    "handbook/context/coverage.md",
-    "handbook/context/README.md",
-    "handbook/adr/open-questions.md",
-    "handbook/adr/decisions.md",
-    "handbook/adr/README.md",
-    "handbook/adr/ADR-025-shared-profiles.md",
     "handbook/roadmap",
     "handbook/context",
     "handbook/adr",
@@ -227,7 +228,6 @@
     "docs/20-features/tasks",
     "docs/20-features/routing",
     "docs/20-features/rclone-manager",
-    "docs/20-features/profiles",
-    "docs/20-features/media"
+    "docs/20-features/profiles"
   ]
 }

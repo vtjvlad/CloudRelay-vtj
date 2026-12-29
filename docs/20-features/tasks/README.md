@@ -43,3 +43,11 @@ draft → queued → waitingDependencies/ready → starting → running → succ
 | waitingDependencies | predecessor failed/unknown/cancelled | blocked; явный replan или разрешение зависимости |
 
 Недопустимые переходы отклоняются; terminal results не переписываются без отдельной resolution record. Unknown job safety lock ограничен его потенциальными mutating endpoints; локальные несвязанные задачи продолжаются.
+
+- [Постановка задачи в очередь](submit.md)
+
+- [Восстановление состояния задачи](recover.md)
+
+- [Управление активной задачей](control.md)
+
+- [Наблюдение и история задачи](observe.md)

@@ -7,7 +7,7 @@ source: "../../.dep/.blueprint/50-user/terminal.md"
 
 # Терминальные интерфейсы
 
-Целевые CLI и TUI используют общий прикладной слой Gui/CLI/TUI и единый профиль. Они входят в MVP.
+Целевые CLI и TUI используют общий прикладной слой GUI/CLI/TUI и единый профиль. Они входят в MVP.
 
 - [Общий контракт](shared-contract.md)
 - [CLI](cli.md)

@@ -25,3 +25,16 @@ QueueJob: UUID, source, destination, operation, threads, checkers, dry, host, ex
 
 ## Вне текущего рефакторинга
 В снимок основного Swift-приложения входят корневой Package.swift и Sources/RcloneMac. Исторические проекты вынесены отдельно: [RcloneMac](../../../RcloneMac/README.md) 0.1, [rclone-tui](../../../rclone-tui/README.md) 0.1 и архивы .legacy. README Python-утилиты описывает отдельный CLI и собственный каталог логов. Корневой SwiftPM manifest объявляет один GUI target. Связь Python-утилиты с общим состоянием CloudRelay и реализация REQ-013 в этом снимке отсутствуют. Runtime этих артефактов в рамках снимка не проверялся.
+
+## Текущий снимок skls
+
+Ревизия `c354b97cc467e4c5e8850fe48124dbded27aff49`. Снимок выше сохранён для истории. Изменения после него прослежены от точек входа до обработчиков. `swift build` прошёл на macOS. Поведение GUI, Touch Bar и передач по SSH или через облачные remotes требует отдельной проверки.
+
+| Область | Факт реализации |
+|---|---|
+| Transfer | Выбор папки Mac устанавливает Copy. Пустое поле SSH host оставляет пути локальному rclone, заполненное передаёт их исполнителю на VPS. [Dashboard](../../../Sources/RcloneMac/Dashboard.swift), [Engine](../../../Sources/RcloneMac/Engine.swift), [ExplorerIO](../../../Sources/RcloneMac/ExplorerIO.swift). |
+| Аргументы | Flags, Exclusions и Manual. Выбор исключений хранится в памяти по источнику и подключению. Start и Queue используют один сборщик, очередь сохраняет собранные аргументы. [ArgumentEditor](../../../Sources/RcloneMac/ArgumentEditor.swift), [TransferOptions](../../../Sources/RcloneMac/TransferOptions.swift), [SourceExclusionBrowser](../../../Sources/RcloneMac/SourceExclusionBrowser.swift). |
+| Интерфейс | Панель инструментов, Touch Bar и кнопки Transfer используют общий диспетчер действий Dashboard. Пресет, тема, акцент, параметры прозрачности и ширина боковой панели имеют ключи AppStorage. [Dashboard](../../../Sources/RcloneMac/Dashboard.swift), [RelayCommand](../../../Sources/RcloneMac/RelayCommand.swift), [RelayAppearance](../../../Sources/RcloneMac/RelayAppearance.swift). |
+| Точки входа и хранение | Один SwiftPM executable с macOS GUI. Очередь, параметры передачи и визуальные исключения существуют в памяти. Параметры внешнего вида хранятся локально. [Manifest](../../../Package.swift), [Engine](../../../Sources/RcloneMac/Engine.swift). |
+
+[Справка по текущему GUI](../../../docs/reference/README.md) · [Журнал проверок](../90-context/verification.md)

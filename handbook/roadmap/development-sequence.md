@@ -7,7 +7,7 @@ source: "../../.dep/.blueprint/80-roadmap/roadmap.md"
 
 # Этапы разработки
 
-Порядок работ (не даты и не обещание объёма за срок).
+Активный этап — E0. В текущем GUI уже есть отдельные части E0–E3. Отметки относятся к механизмам, подтверждённым в исходниках ветки `skls` (`c354b97`). Критерии выхода E0–E4 открыты.
 
 | Этап | Содержание | Зависимости / критерий выхода |
 |---|---|---|
@@ -19,6 +19,15 @@ source: "../../.dep/.blueprint/80-roadmap/roadmap.md"
 | E5 Future Worker | Persistent detached executors, protocol/recovery | Отложено; отдельный blueprint after MVP |
 | E6 Future Orchestrator | Distributed scheduling/coordination/automation | Отложено; после Worker contracts |
 | E7 Future Server | Optional API/central control, later public/multi-user | Отложено; отдельные ACL/auth/privacy/ops decisions |
+
+## Реализованные части
+
+- **E0** — T-001.01, T-001.02.
+- **E1** — T-004.01, T-019.01.
+- **E2** — T-006.01, T-007.01, T-007.02, T-007.03, T-008.01, T-008.02, T-010.01.
+- **E3** — T-012.01, T-012.02, T-013.01, T-014.01, T-014.02, T-015.01.
+
+Назначение каждого подпункта и ссылки на код приведены в [TODO](todo-checklist.md).
 
 ## Граница MVP
 

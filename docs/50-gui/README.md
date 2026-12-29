@@ -7,7 +7,7 @@ source: "../../.dep/.blueprint/50-user/README.md"
 
 # Пользователь и интерфейс
 
-Целевой пользовательский контракт macOS GUI. Текущее поведение описано в [справке реализации](../reference/README.md).
+Целевой пользовательский контракт macOS GUI. В текущей сборке доступны Transfer, Queue, Explorer, Logs и Settings. Панель инструментов и Touch Bar используют общие действия Dashboard. Подробности в [справке реализации](../reference/README.md) и [справке по параметрам Transfer](../reference/transfer-options.md).
 
 
 

@@ -18,4 +18,6 @@ status: review
 | E6 Future Orchestrator | Distributed scheduling/coordination/automation | Отложено; после Worker contracts |
 | E7 Future Server | Optional API/central control, later public/multi-user | Отложено; отдельные ACL/auth/privacy/ops decisions |
 
+## Граница MVP
+
 MVP = E0–E4. Возможность попадает в критерий выхода того этапа, где она появляется в GUI, CLI и TUI. E4 проверяет накопленное покрытие. Правило паритета распространяется на пользовательские функции E5–E7 при их разработке. E5–E7 не являются требованиями готовности первого релиза. При неподтверждённых provider capabilities явно фиксировать условия и ограничения; не удалять требования без ADR. [TODO](todo.md), [приёмка](../40-development-guidelines/testing.md).

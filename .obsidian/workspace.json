@@ -38,21 +38,6 @@
         "type": "tabs",
         "children": [
           {
-            "id": "42ed71ede36f5250",
-            "type": "leaf",
-            "state": {
-              "type": "file-explorer",
-              "state": {
-                "sortOrder": "alphabetical",
-                "autoReveal": false,
-                "showSearch": false,
-                "searchQuery": ""
-              },
-              "icon": "lucide-folder-closed",
-              "title": "Файловый менеджер"
-            }
-          },
-          {
             "id": "f58bb3b789b6a85d",
             "type": "leaf",
             "state": {
@@ -191,7 +176,7 @@
       "bases:Создать новую базу": false
     }
   },
-  "active": "d5770652b0742218",
+  "active": "f58bb3b789b6a85d",
   "lastOpenFiles": [
     "docs/README.md",
     "handbook/README.md",

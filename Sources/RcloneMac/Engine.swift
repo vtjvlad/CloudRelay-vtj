@@ -1,3 +1,4 @@
+import CloudRelayDomain
 import SwiftUI
 import AppKit
 import Darwin
@@ -43,9 +44,9 @@ struct CloudEntry: Decodable, Identifiable { var ModTime: String?; var MimeType:
         remoteError = ""
         refreshTask = Task {
             do {
-                let data = try await current.run(["listremotes"])
+                let names = try await RemoteCatalog(adapter: current).list()
                 guard current == connection, !Task.isCancelled else { return }
-                remotes = String(decoding: data, as: UTF8.self).split(whereSeparator: \.isNewline).map(String.init)
+                remotes = names
             } catch {
                 guard current == connection, !Task.isCancelled else { return }
                 remotes = []

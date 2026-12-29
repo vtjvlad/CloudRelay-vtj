@@ -1,0 +1,19 @@
+---
+title: "Текущая реализация CloudRelay"
+status: review
+mvp: true
+source: "../../.dep/.blueprint/80-roadmap/baseline.md"
+---
+
+# Текущая реализация CloudRelay
+
+Снимок devblue `cee56fc`. Справка основана на статической проверке точек входа и вызываемых методов.
+
+| Вход | Наблюдаемое поведение |
+|---|---|
+| [CloudRelay.app](../../Sources/RcloneMac/App.swift) | SwiftPM объявляет один executable target для macOS 13+. Окно создаёт Dashboard. |
+| [Transfer / Queue](../../Sources/RcloneMac/Dashboard.swift) | Интерфейс вызывает Model для локального или SSH-исполнения. Параметры задания сохраняются в очереди процесса. |
+| [Explorer](../../Sources/RcloneMac/CloudBrowser.swift) | Одно рабочее подключение, навигация, контекстные действия и «Download to Mac…» с системным выбором папки. В Transfer выбор системного пути доступен для источника. |
+| [rclone-tui 0.1](../../rclone-tui/README.md) | Отдельная историческая Python-утилита со своими командами и каталогом логов. Корневой manifest объявляет только macOS GUI. Общий CLI и TUI CloudRelay запланированы. |
+
+[Источники и границы проверки](../../handbook/context/implementation-baseline.md) · [Расхождения с целевыми контрактами](../../handbook/context/drift.md)

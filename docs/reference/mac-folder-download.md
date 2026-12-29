@@ -15,4 +15,8 @@ source: "../../Sources/RcloneMac/Dashboard.swift"
 
 Отмена диалога сохраняет прежний путь и режим. Во время активного переноса редактор маршрута недоступен. При заполненном SSH host кнопка остаётся доступной вне активного задания, но выбранный путь будет передан rclone на VPS. Это ограничение описано в [журнале расхождений](../../handbook/context/drift.md).
 
-Источники статической проверки — [Dashboard.transferView](../../Sources/RcloneMac/Dashboard.swift), [Model.start](../../Sources/RcloneMac/Engine.swift) и [ExplorerIO.configure](../../Sources/RcloneMac/ExplorerIO.swift). Проверка локального сценария и отмены диалога относится к [T-001](../../handbook/roadmap/stages/E0-baseline.md). Загрузка из контекстного меню Explorer имеет собственный обработчик в [CloudBrowser](../../Sources/RcloneMac/CloudBrowser.swift).
+### Проверенный сценарий
+
+29 декабря 2026 года в текущем GUI проверены выбор папки, отмена диалога и реальный локальный Copy при пустом SSH host и выключенном Dry run. Transfer Overview показал 100% и 536,9 МБ из 536,9 МБ; сверка SHA-256 подтвердила 16 из 16 скопированных файлов. Подробности и границы проверки — в [журнале T-001.05](../../handbook/context/verification.md#проверка-t-001-05).
+
+Этот прогон покрывает локальный путь Mac → Mac. Источник из облачного remote, SSH-исполнитель и Dry run отдельно не проверялись. Источники статической проверки — [Dashboard.transferView](../../Sources/RcloneMac/Dashboard.swift), [Model.start](../../Sources/RcloneMac/Engine.swift) и [ExplorerIO.configure](../../Sources/RcloneMac/ExplorerIO.swift). Загрузка из контекстного меню Explorer имеет собственный обработчик в [CloudBrowser](../../Sources/RcloneMac/CloudBrowser.swift).

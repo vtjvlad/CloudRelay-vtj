@@ -23,15 +23,25 @@ import Foundation
         DisclosureGroup(isExpanded: $expanded) {
             VStack(alignment: .leading, spacing: 12) {
                 Text("Exclude patterns · one per line").font(.headline)
-                TextEditor(text: $m.excludes).font(.system(.body, design: .monospaced)).frame(minHeight: 72).border(Color.secondary.opacity(0.25))
+                editor($m.excludes, minHeight: 72, label: "Exclude patterns")
                 HStack { Button("Node modules") { appendExclude("**/node_modules/**") }; Button("macOS metadata") { appendExclude("**/.DS_Store") }; Button("Git") { appendExclude("**/.git/**") } }
                 Text("Additional flags · one per line, --flag=value").font(.headline)
-                TextEditor(text: $m.extraFlags).font(.system(.body, design: .monospaced)).frame(minHeight: 110).border(Color.secondary.opacity(0.25))
+                editor($m.extraFlags, minHeight: 110, label: "Additional flags")
                 HStack { Button("Stable Drive") { m.extraFlags = "--tpslimit=8\n--tpslimit-burst=8\n--drive-chunk-size=64M" }; Button("Fast list") { appendFlag("--fast-list") }; Button("Clear") { m.extraFlags = ""; m.excludes = "" } }
                 Text("Managed RC, logging, config and destructive flags are reserved. Filters and other supported long flags are passed as literal arguments. No shell expansion.").font(.caption).foregroundStyle(.secondary)
             }.padding(.top, 12).disabled(m.running)
         } label: { Label("Advanced transfer parameters", systemImage: "slider.horizontal.3").font(.headline) }
     }
+    private func editor(_ text: Binding<String>, minHeight: CGFloat, label: String) -> some View {
+        TextEditor(text: text)
+            .font(.system(.body, design: .monospaced))
+            .scrollContentBackground(.hidden)
+            .padding(6)
+            .frame(minHeight: minHeight)
+            .relayRecess(radius: 12)
+            .accessibilityLabel(label)
+    }
+
     func appendExclude(_ value: String) { m.excludes += (m.excludes.isEmpty ? "" : "\n") + value }
     func appendFlag(_ value: String) { m.extraFlags += (m.extraFlags.isEmpty ? "" : "\n") + value }
 }

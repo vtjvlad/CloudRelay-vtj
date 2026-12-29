@@ -2,23 +2,21 @@ import SwiftUI
 import AppKit
 import Charts
 
-// Presentation only. The existing rclone engine and configuration remain unchanged.
-let iris = Color(red: 0.42, green: 0.36, blue: 0.91)
+private let iris = Color(nsColor: NSColor(name: nil) { appearance in
+    appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        ? NSColor(srgbRed: 0.71, green: 0.72, blue: 1, alpha: 1)
+        : NSColor(srgbRed: 0.31, green: 0.30, blue: 0.72, alpha: 1)
+})
 private let aqua = Color(red: 0.08, green: 0.65, blue: 0.67)
 private let blue = Color(red: 0.23, green: 0.48, blue: 0.94)
 
 private struct Surface<Content: View>: View {
-    @Environment(\.colorScheme) private var scheme
     let content: Content
     init(@ViewBuilder content: () -> Content) { self.content = content() }
     var body: some View {
         content.padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background {
-                RoundedRectangle(cornerRadius: 20).fill(Color(nsColor: .controlBackgroundColor).opacity(scheme == .dark ? 0.69 : 0.92))
-            }
-            .overlay { RoundedRectangle(cornerRadius: 20).strokeBorder(Color.primary.opacity(scheme == .dark ? 0.10 : 0.075), lineWidth: 1) }
-            .shadow(color: .black.opacity(scheme == .dark ? 0.16 : 0.045), radius: 12, x: 0, y: 5)
+            .relayPane(radius: 22)
     }
 }
 private struct FieldShell<Content: View>: View {
@@ -32,8 +30,7 @@ private struct FieldShell<Content: View>: View {
             HStack(spacing: 10) {
                 Image(systemName: icon).foregroundStyle(iris).frame(width: 19)
                 content
-            }.padding(10).background(Color.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 10))
-            .overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(Color.primary.opacity(0.10), lineWidth: 1) }
+            }.padding(10).relayRecess(radius: 13)
         }
     }
 }
@@ -59,7 +56,6 @@ private struct Meter: View {
     @State private var confirmStop = false
     @State private var confirmStart = false
     @State private var confirmQueue = false
-    @Environment(\.colorScheme) private var scheme
     private let pages: [(name: String, icon: String)] = [("Transfer", "arrow.left.arrow.right"), ("Queue", "square.stack"), ("Explorer", "folder"), ("Logs", "doc.text"), ("Settings", "gearshape")]
     private var fraction: Double { min(1, max(0, Double(m.stats.bytes ?? 0) / Double(max(1, m.stats.totalBytes ?? 0)))) }
     private var validPaths: Bool { !m.source.isEmpty && !m.destination.isEmpty && m.source != m.destination }
@@ -75,8 +71,7 @@ private struct Meter: View {
                 if section == "Explorer" {
                     CloudBrowser(m: m, browser: explorer) { section = "Transfer" }
                 } else {
-                    header.padding(.horizontal, 28).padding(.vertical, 20)
-                    Rectangle().fill(Color.primary.opacity(0.08)).frame(height: 1)
+                    header.padding(.horizontal, 28).padding(.top, 22).padding(.bottom, 12)
                     ScrollView {
                         VStack(alignment: .leading, spacing: 18) {
                             switch section {
@@ -85,18 +80,18 @@ private struct Meter: View {
                             case "Settings": settingsView
                             default: transferView
                             }
-                        }.frame(maxWidth: 1120).padding(28).frame(maxWidth: .infinity)
+                        }
+                        .frame(maxWidth: 1120)
+                        .padding(.horizontal, 28).padding(.vertical, 12)
+                        .frame(maxWidth: .infinity)
                     }
                     .safeAreaInset(edge: .bottom, spacing: 0) {
                         if section == "Transfer" { commandBar }
                     }
                 }
-            }.background {
-                ZStack {
-                    Color(nsColor: .windowBackgroundColor)
-                    LinearGradient(colors: [iris.opacity(scheme == .dark ? 0.13 : 0.065), .clear, aqua.opacity(0.035)], startPoint: .topLeading, endPoint: .bottomTrailing)
-                }
-            }.frame(minWidth: 730, minHeight: 600)
+            }
+            .background { RelayBackdrop() }
+            .frame(minWidth: 730, minHeight: 600)
         }
         .tint(iris)
         .onAppear { m.refresh() }
@@ -117,7 +112,7 @@ private struct Meter: View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 11) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 12).fill(LinearGradient(colors: [iris, blue], startPoint: .topLeading, endPoint: .bottomTrailing)).frame(width: 42, height: 42)
+                    RoundedRectangle(cornerRadius: 12).fill(LinearGradient(colors: [relayAccent, blue], startPoint: .topLeading, endPoint: .bottomTrailing)).frame(width: 42, height: 42)
                     Image(systemName: "cloud.fill").font(.system(size: 21, weight: .semibold)).foregroundStyle(.white)
                 }
                 Text("CloudRelay").font(.headline)
@@ -131,29 +126,31 @@ private struct Meter: View {
                             Spacer(minLength: 0)
                             if page.name == "Queue" && !m.queue.isEmpty { Text("\(m.queue.count)").font(.caption2.monospacedDigit()).padding(5).background(iris.opacity(0.15), in: Capsule()) }
                         }.padding(.horizontal, 12).padding(.vertical, 10)
-                        .relayGlass(active: section == page.name, tint: iris.opacity(0.22), interactive: true)
+                        .relayGlass(in: Capsule(), active: section == page.name, tint: iris.opacity(0.20), interactive: true)
                         .contentShape(Rectangle())
                     }.buttonStyle(.plain).accessibilityAddTraits(section == page.name ? .isSelected : [])
                 }
             }.padding(.horizontal, 9)
             Spacer()
             VStack(alignment: .leading, spacing: 9) {
-                Text("ENGINE").font(.system(size: 10, weight: .semibold)).tracking(1).foregroundStyle(.secondary)
                 HStack { Circle().fill(stateColor).frame(width: 7, height: 7); Text(m.running ? (m.paused ? "Paused" : "Transfer running") : "rclone · standby").font(.caption.weight(.medium)) }
                 Label("\(m.remotes.count) remotes", systemImage: "externaldrive.connected.to.line.below").font(.caption).foregroundStyle(.secondary)
-                Text("VERSION 0.3.0").font(.system(size: 9, weight: .medium, design: .monospaced)).foregroundStyle(.secondary)
-            }.padding(13).frame(maxWidth: .infinity, alignment: .leading).background(Color.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 12)).padding(12)
-        }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            }.padding(13).frame(maxWidth: .infinity, alignment: .leading).relayPane(radius: 17).padding(12)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background {
+            LinearGradient(colors: [iris.opacity(0.10), .clear], startPoint: .top, endPoint: .center)
+        }
     }
     private var header: some View {
         HStack(alignment: .center) {
             VStack(alignment: .leading, spacing: 5) {
-                Text(currentTitle).font(.system(size: 29, weight: .bold, design: .rounded))
+                Text(currentTitle).font(.system(size: 33, weight: .semibold))
                 Text(subtitle).font(.system(size: 12)).foregroundStyle(.secondary)
             }
             Spacer()
             HStack(spacing: 7) { Circle().fill(stateColor).frame(width: 7, height: 7); Text(m.status).font(.system(size: 11, weight: .semibold)).lineLimit(2) }
-                .padding(.horizontal, 12).padding(.vertical, 8).relayGlass(tint: stateColor.opacity(0.15))
+                .padding(.horizontal, 12).padding(.vertical, 8).relayGlass(in: Capsule(), tint: stateColor.opacity(0.16))
         }
     }
     private var transferView: some View {
@@ -260,16 +257,42 @@ private struct Meter: View {
         }
     }
     private var commandBar: some View {
-        RelayGlassGroup(spacing: 8) {
-            HStack(spacing: 10) {
-                Button { m.enqueue() } label: { Label("Add to queue", systemImage: "plus.rectangle.on.rectangle") }.relayButton().disabled(m.running || !validPaths || (m.operation != "copy" && !m.dryRun))
-                Spacer()
-                Button { m.togglePause() } label: { Label(m.paused ? "Resume" : "Pause", systemImage: m.paused ? "play.fill" : "pause.fill") }.relayButton().disabled(!m.running || !m.host.isEmpty)
-                Button { confirmStop = true } label: { Label("Stop", systemImage: "stop.fill") }.relayButton(danger: true).disabled(!m.running)
-                Button { if m.operation == "copy" || m.dryRun { m.start() } else { confirmStart = true } } label: { Label(m.dryRun ? "Dry run" : "Start \(m.operation)", systemImage: "play.fill") }.relayButton(prominent: true).disabled(m.running || !validPaths)
-            }.padding(.horizontal, 28).padding(.vertical, 15)
+        HStack(spacing: 12) {
+            Button { m.enqueue() } label: {
+                Label("Add to queue", systemImage: "plus.rectangle.on.rectangle")
+            }
+            .disabled(m.running || !validPaths || (m.operation != "copy" && !m.dryRun))
+
+            Divider().frame(height: 18).padding(.horizontal, 2)
+
+            Button { m.togglePause() } label: {
+                Label(m.paused ? "Resume" : "Pause", systemImage: m.paused ? "play.fill" : "pause.fill")
+            }
+            .disabled(!m.running || !m.host.isEmpty)
+
+            Button { confirmStop = true } label: {
+                Label("Stop", systemImage: "stop.fill")
+            }
+            .disabled(!m.running)
+
+            Button {
+                if m.operation == "copy" || m.dryRun { m.start() }
+                else { confirmStart = true }
+            } label: {
+                Label(m.dryRun ? "Dry run" : "Start \(m.operation)", systemImage: "play.fill")
+            }
+            .relayButton(prominent: true)
+            .disabled(m.running || !validPaths)
         }
+        .buttonStyle(.borderless)
+        .controlSize(.large)
+        .tint(.primary)
+        .padding(.leading, 16).padding(.trailing, 8).padding(.vertical, 8)
+        .relayGlass(in: Capsule())
+        .padding(.horizontal, 28).padding(.vertical, 12)
+        .frame(maxWidth: .infinity)
     }
+
     private var queueView: some View {
         Surface {
             VStack(alignment: .leading, spacing: 15) {

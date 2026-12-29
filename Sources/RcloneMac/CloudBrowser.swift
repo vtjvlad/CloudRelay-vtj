@@ -100,46 +100,51 @@ import QuickLook
     }
 
     private var toolbar: some View {
-        HStack(spacing: 9) {
-            tool("Toggle Locations", "sidebar.left") { locations.toggle() }
-            Group {
-                tool("Back", "chevron.left") {
-                    if let path = browser.history.popLast() {
-                        browser.forward.append(folder)
-                        browser.navigate(path, io: io, remember: false)
+        RelayGlassGroup(spacing: 8) {
+            HStack(spacing: 9) {
+                tool("Toggle Locations", "sidebar.left") { locations.toggle() }
+                Group {
+                    tool("Back", "chevron.left") {
+                        if let path = browser.history.popLast() {
+                            browser.forward.append(folder)
+                            browser.navigate(path, io: io, remember: false)
+                        }
+                    }.disabled(browser.history.isEmpty)
+                    tool("Forward", "chevron.right") {
+                        if let path = browser.forward.popLast() {
+                            browser.history.append(folder)
+                            browser.navigate(path, io: io, remember: false)
+                        }
+                    }.disabled(browser.forward.isEmpty)
+                    tool("Up", "arrow.up") { up() }.disabled(crumbs.count < 2)
+                    TextField("remote:path or /path", text: $browser.address)
+                        .textFieldStyle(.plain)
+                        .padding(.horizontal, 12).frame(minHeight: 30)
+                        .relayGlass()
+                        .focused($editing).onSubmit { go(browser.address) }
+                    tool("Reload", "arrow.clockwise") { go(folder) }.disabled(folder.isEmpty)
+                }.disabled(browser.busy)
+                Picker("View", selection: $tiles) {
+                    Image(systemName: "list.bullet").tag(false)
+                    Image(systemName: "square.grid.2x2").tag(true)
+                }.pickerStyle(.segmented).labelsHidden().frame(width: 78)
+                Menu {
+                    Picker("Sort by", selection: $sort) {
+                        ForEach(["Name","Size","Modified"], id: \.self) { Text($0) }
                     }
-                }.disabled(browser.history.isEmpty)
-                tool("Forward", "chevron.right") {
-                    if let path = browser.forward.popLast() {
-                        browser.history.append(folder)
-                        browser.navigate(path, io: io, remember: false)
+                    Toggle("Descending", isOn: $descending)
+                } label: { Image(systemName: "line.3.horizontal.decrease.circle") }
+                    .menuStyle(.borderlessButton).fixedSize().help("Sort")
+                HStack(spacing: 5) {
+                    Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                    TextField("Search", text: $browser.query).textFieldStyle(.plain).focused($editing)
+                    if !browser.query.isEmpty {
+                        tool("Clear", "xmark.circle.fill") { browser.query = "" }
                     }
-                }.disabled(browser.forward.isEmpty)
-                tool("Up", "arrow.up") { up() }.disabled(crumbs.count < 2)
-                TextField("remote:path or /path", text: $browser.address)
-                    .textFieldStyle(.roundedBorder).focused($editing).onSubmit { go(browser.address) }
-                tool("Reload", "arrow.clockwise") { go(folder) }.disabled(folder.isEmpty)
-            }.disabled(browser.busy)
-            Picker("View", selection: $tiles) {
-                Image(systemName: "list.bullet").tag(false)
-                Image(systemName: "square.grid.2x2").tag(true)
-            }.pickerStyle(.segmented).labelsHidden().frame(width: 78)
-            Menu {
-                Picker("Sort by", selection: $sort) {
-                    ForEach(["Name","Size","Modified"], id: \.self) { Text($0) }
-                }
-                Toggle("Descending", isOn: $descending)
-            } label: { Image(systemName: "line.3.horizontal.decrease.circle") }
-                .menuStyle(.borderlessButton).fixedSize().help("Sort")
-            HStack(spacing: 5) {
-                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                TextField("Search", text: $browser.query).textFieldStyle(.plain).focused($editing)
-                if !browser.query.isEmpty {
-                    tool("Clear", "xmark.circle.fill") { browser.query = "" }
-                }
-            }.padding(.horizontal, 8).frame(width: 154, height: 27)
-                .background(.quaternary, in: RoundedRectangle(cornerRadius: 7))
-        }.padding(.horizontal, 14).padding(.vertical, 12)
+                }.padding(.horizontal, 10).frame(width: 154, height: 30)
+                    .relayGlass()
+            }.padding(.horizontal, 14).padding(.vertical, 12)
+        }
     }
 
     private var sidebar: some View {

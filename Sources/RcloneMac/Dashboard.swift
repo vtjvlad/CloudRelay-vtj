@@ -3,7 +3,7 @@ import AppKit
 import Charts
 
 // Presentation only. The existing rclone engine and configuration remain unchanged.
-private let iris = Color(red: 0.42, green: 0.36, blue: 0.91)
+let iris = Color(red: 0.42, green: 0.36, blue: 0.91)
 private let aqua = Color(red: 0.08, green: 0.65, blue: 0.67)
 private let blue = Color(red: 0.23, green: 0.48, blue: 0.94)
 
@@ -19,23 +19,6 @@ private struct Surface<Content: View>: View {
             }
             .overlay { RoundedRectangle(cornerRadius: 20).strokeBorder(Color.primary.opacity(scheme == .dark ? 0.10 : 0.075), lineWidth: 1) }
             .shadow(color: .black.opacity(scheme == .dark ? 0.16 : 0.045), radius: 12, x: 0, y: 5)
-    }
-}
-private struct RelayButton: ButtonStyle {
-    @Environment(\.isEnabled) private var enabled
-    var prominent = false
-    var danger = false
-    func makeBody(configuration: Configuration) -> some View {
-        let tint: Color = danger ? .red : iris
-        configuration.label
-            .font(.system(size: 12, weight: .semibold))
-            .padding(.horizontal, 14).padding(.vertical, 9)
-            .foregroundStyle(prominent ? Color.white : (danger ? Color.red : Color.primary))
-            .background {
-                RoundedRectangle(cornerRadius: 9).fill(prominent ? tint.opacity(configuration.isPressed ? 0.75 : 1) : Color.primary.opacity(configuration.isPressed ? 0.13 : 0.055))
-            }
-            .overlay { RoundedRectangle(cornerRadius: 9).strokeBorder(Color.primary.opacity(prominent ? 0 : 0.09), lineWidth: 1) }
-            .opacity(enabled ? 1 : 0.36)
     }
 }
 private struct FieldShell<Content: View>: View {
@@ -104,7 +87,9 @@ private struct Meter: View {
                             }
                         }.frame(maxWidth: 1120).padding(28).frame(maxWidth: .infinity)
                     }
-                    if section == "Transfer" { commandBar }
+                    .safeAreaInset(edge: .bottom, spacing: 0) {
+                        if section == "Transfer" { commandBar }
+                    }
                 }
             }.background {
                 ZStack {
@@ -135,9 +120,8 @@ private struct Meter: View {
                     RoundedRectangle(cornerRadius: 12).fill(LinearGradient(colors: [iris, blue], startPoint: .topLeading, endPoint: .bottomTrailing)).frame(width: 42, height: 42)
                     Image(systemName: "cloud.fill").font(.system(size: 21, weight: .semibold)).foregroundStyle(.white)
                 }
-                VStack(alignment: .leading, spacing: 2) { Text("CloudRelay").font(.system(size: 16, weight: .bold)); Text("TRANSFER STUDIO").font(.system(size: 9, weight: .semibold)).tracking(0.8).foregroundStyle(.secondary) }
+                Text("CloudRelay").font(.headline)
             }.padding(.horizontal, 14).padding(.top, 18)
-            Text("WORKSPACE").font(.system(size: 10, weight: .semibold)).tracking(1.4).foregroundStyle(.secondary).padding(.horizontal, 18)
             VStack(spacing: 4) {
                 ForEach(pages, id: \.name) { page in
                     Button { section = page.name } label: {
@@ -146,9 +130,8 @@ private struct Meter: View {
                             Text(page.name).font(.system(size: 13, weight: section == page.name ? .semibold : .regular))
                             Spacer(minLength: 0)
                             if page.name == "Queue" && !m.queue.isEmpty { Text("\(m.queue.count)").font(.caption2.monospacedDigit()).padding(5).background(iris.opacity(0.15), in: Capsule()) }
-                            if page.name == section { Circle().fill(iris).frame(width: 5, height: 5) }
                         }.padding(.horizontal, 12).padding(.vertical, 10)
-                        .background(section == page.name ? iris.opacity(0.13) : Color.clear, in: RoundedRectangle(cornerRadius: 9))
+                        .relayGlass(active: section == page.name, tint: iris.opacity(0.22), interactive: true)
                         .contentShape(Rectangle())
                     }.buttonStyle(.plain).accessibilityAddTraits(section == page.name ? .isSelected : [])
                 }
@@ -160,7 +143,7 @@ private struct Meter: View {
                 Label("\(m.remotes.count) remotes", systemImage: "externaldrive.connected.to.line.below").font(.caption).foregroundStyle(.secondary)
                 Text("VERSION 0.3.0").font(.system(size: 9, weight: .medium, design: .monospaced)).foregroundStyle(.secondary)
             }.padding(13).frame(maxWidth: .infinity, alignment: .leading).background(Color.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 12)).padding(12)
-        }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).background(.regularMaterial)
+        }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
     private var header: some View {
         HStack(alignment: .center) {
@@ -170,7 +153,7 @@ private struct Meter: View {
             }
             Spacer()
             HStack(spacing: 7) { Circle().fill(stateColor).frame(width: 7, height: 7); Text(m.status).font(.system(size: 11, weight: .semibold)).lineLimit(2) }
-                .padding(.horizontal, 12).padding(.vertical, 8).background(stateColor.opacity(0.10), in: Capsule())
+                .padding(.horizontal, 12).padding(.vertical, 8).relayGlass(tint: stateColor.opacity(0.15))
         }
     }
     private var transferView: some View {
@@ -184,7 +167,7 @@ private struct Meter: View {
                     }
                     FieldShell("From", icon: "arrow.up.right.square") {
                         TextField("Local path or remote:path", text: $m.source).textFieldStyle(.plain)
-                        Button { let p = NSOpenPanel(); p.canChooseDirectories = true; p.canChooseFiles = true; if p.runModal() == .OK, let u = p.url { m.source = u.path } } label: { Image(systemName: "folder") }.buttonStyle(RelayButton()).disabled(!m.host.isEmpty).help("Choose a local file or folder")
+                        Button { let p = NSOpenPanel(); p.canChooseDirectories = true; p.canChooseFiles = true; if p.runModal() == .OK, let u = p.url { m.source = u.path } } label: { Image(systemName: "folder") }.relayButton().disabled(!m.host.isEmpty).help("Choose a local file or folder")
                         remoteMenu($m.source)
                     }
                     FieldShell("To", icon: "arrow.down.right.square") {
@@ -203,7 +186,7 @@ private struct Meter: View {
                         } label: {
                             Label("Mac folder", systemImage: "arrow.down.to.line")
                         }
-                        .buttonStyle(RelayButton())
+                        .relayButton()
                         .help("Choose where to download the selected source")
                         remoteMenu($m.destination)
                     }
@@ -211,7 +194,7 @@ private struct Meter: View {
                     HStack(spacing: 10) {
                         Image(systemName: m.host.isEmpty ? "desktopcomputer" : "server.rack").foregroundStyle(iris)
                         TextField("SSH host (blank = Mac)", text: $m.host).textFieldStyle(.roundedBorder)
-                        Button { m.refresh() } label: { Label("Refresh", systemImage: "arrow.clockwise") }.buttonStyle(RelayButton())
+                        Button { m.refresh() } label: { Label("Refresh", systemImage: "arrow.clockwise") }.relayButton()
                     }
                     HStack(spacing: 16) {
                         Stepper("Transfers  \(m.threads)", value: $m.threads, in: 1...64)
@@ -254,7 +237,7 @@ private struct Meter: View {
                     }.chartXAxis(.hidden).chartYAxis { AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { _ in AxisGridLine(stroke: StrokeStyle(lineWidth: 1, dash: [3, 4])); AxisValueLabel() } }.frame(height: 145)
                     if m.samples.isEmpty { Text("Waiting for transfer data").font(.caption).foregroundStyle(.secondary) }
                 }
-                HStack { Label("Bandwidth", systemImage: "slider.horizontal.3").font(.caption.weight(.medium)); TextField("10M or off", text: $m.limit).textFieldStyle(.roundedBorder).frame(maxWidth: 150); Button("Apply") { Task { await m.setLimit() } }.buttonStyle(RelayButton()).disabled(!m.running || m.paused); Spacer() }
+                HStack { Label("Bandwidth", systemImage: "slider.horizontal.3").font(.caption.weight(.medium)); TextField("10M or off", text: $m.limit).textFieldStyle(.roundedBorder).frame(maxWidth: 150); Button("Apply") { Task { await m.setLimit() } }.relayButton().disabled(!m.running || m.paused); Spacer() }
             }
         }
     }
@@ -277,25 +260,27 @@ private struct Meter: View {
         }
     }
     private var commandBar: some View {
-        HStack(spacing: 10) {
-            Button { m.enqueue() } label: { Label("Add to queue", systemImage: "plus.rectangle.on.rectangle") }.buttonStyle(RelayButton()).disabled(m.running || !validPaths || (m.operation != "copy" && !m.dryRun))
-            Spacer()
-            Button { m.togglePause() } label: { Label(m.paused ? "Resume" : "Pause", systemImage: m.paused ? "play.fill" : "pause.fill") }.buttonStyle(RelayButton()).disabled(!m.running || !m.host.isEmpty)
-            Button { confirmStop = true } label: { Label("Stop", systemImage: "stop.fill") }.buttonStyle(RelayButton(danger: true)).disabled(!m.running)
-            Button { if m.operation == "copy" || m.dryRun { m.start() } else { confirmStart = true } } label: { Label(m.dryRun ? "Dry run" : "Start \(m.operation)", systemImage: "play.fill") }.buttonStyle(RelayButton(prominent: true)).disabled(m.running || !validPaths)
-        }.padding(.horizontal, 28).padding(.vertical, 15).background(.regularMaterial).overlay(alignment: .top) { Rectangle().fill(Color.primary.opacity(0.09)).frame(height: 1) }
+        RelayGlassGroup(spacing: 8) {
+            HStack(spacing: 10) {
+                Button { m.enqueue() } label: { Label("Add to queue", systemImage: "plus.rectangle.on.rectangle") }.relayButton().disabled(m.running || !validPaths || (m.operation != "copy" && !m.dryRun))
+                Spacer()
+                Button { m.togglePause() } label: { Label(m.paused ? "Resume" : "Pause", systemImage: m.paused ? "play.fill" : "pause.fill") }.relayButton().disabled(!m.running || !m.host.isEmpty)
+                Button { confirmStop = true } label: { Label("Stop", systemImage: "stop.fill") }.relayButton(danger: true).disabled(!m.running)
+                Button { if m.operation == "copy" || m.dryRun { m.start() } else { confirmStart = true } } label: { Label(m.dryRun ? "Dry run" : "Start \(m.operation)", systemImage: "play.fill") }.relayButton(prominent: true).disabled(m.running || !validPaths)
+            }.padding(.horizontal, 28).padding(.vertical, 15)
+        }
     }
     private var queueView: some View {
         Surface {
             VStack(alignment: .leading, spacing: 15) {
-                HStack { heading("Upcoming jobs", icon: "square.stack", subtitle: "\(m.queue.count) WAITING"); Spacer(); Button { confirmQueue = true } label: { Label("Run next", systemImage: "play.fill") }.buttonStyle(RelayButton(prominent: true)).disabled(m.running || m.queue.isEmpty) }
+                HStack { heading("Upcoming jobs", icon: "square.stack", subtitle: "\(m.queue.count) WAITING"); Spacer(); Button { confirmQueue = true } label: { Label("Run next", systemImage: "play.fill") }.relayButton(prominent: true).disabled(m.running || m.queue.isEmpty) }
                 Toggle("Continue after success", isOn: $m.autoQueue)
                 if m.queue.isEmpty { emptyState("Queue is empty", icon: "square.stack", detail: "Add copy or dry-run jobs from the Transfer page.") }
                 ForEach(m.queue) { j in
                     HStack(spacing: 14) {
                         Image(systemName: "arrow.left.arrow.right").font(.title3).foregroundStyle(iris).frame(width: 40, height: 40).background(iris.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
                         VStack(alignment: .leading, spacing: 5) { Text(j.operation.uppercased() + (j.dry ? " · DRY RUN" : "")).font(.caption2.weight(.bold)).foregroundStyle(iris); Text(j.source + " → " + j.destination).font(.system(size: 13, weight: .medium)).lineLimit(2); Text("\(j.host.isEmpty ? "Local" : j.host) · \(j.threads) transfers · \(j.checkers) checkers").font(.caption).foregroundStyle(.secondary) }
-                        Spacer(); Button(role: .destructive) { m.queue.removeAll { $0.id == j.id } } label: { Image(systemName: "trash") }.buttonStyle(RelayButton(danger: true)).help("Remove queued job")
+                        Spacer(); Button(role: .destructive) { m.queue.removeAll { $0.id == j.id } } label: { Image(systemName: "trash") }.relayButton(danger: true).help("Remove queued job")
                     }.padding(12).background(Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 12))
                 }
             }
@@ -304,7 +289,7 @@ private struct Meter: View {
     private var logView: some View {
         Surface {
             VStack(alignment: .leading, spacing: 14) {
-                HStack { heading("Engine output", icon: "terminal", subtitle: "RCLONE LOG"); Spacer(); Button { m.readLog() } label: { Label("Refresh", systemImage: "arrow.clockwise") }.buttonStyle(RelayButton()); Button { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(m.logs, forType: .string) } label: { Label("Copy", systemImage: "doc.on.doc") }.buttonStyle(RelayButton()).disabled(m.logs.isEmpty) }
+                HStack { heading("Engine output", icon: "terminal", subtitle: "RCLONE LOG"); Spacer(); Button { m.readLog() } label: { Label("Refresh", systemImage: "arrow.clockwise") }.relayButton(); Button { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(m.logs, forType: .string) } label: { Label("Copy", systemImage: "doc.on.doc") }.relayButton().disabled(m.logs.isEmpty) }
                 Text(m.logPath.isEmpty ? "No log file yet" : m.logPath).font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
                 ScrollView([.horizontal, .vertical]) { Text(m.logs.isEmpty ? "No log entries" : m.logs).font(.system(size: 11, design: .monospaced)).foregroundStyle(Color(red: 0.82, green: 0.88, blue: 0.91)).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .topLeading).padding(16) }.frame(minHeight: 320).background(Color(red: 0.07, green: 0.09, blue: 0.14), in: RoundedRectangle(cornerRadius: 12))
             }
@@ -315,13 +300,13 @@ private struct Meter: View {
             Surface {
                 VStack(alignment: .leading, spacing: 15) {
                     heading("rclone executable", icon: "terminal", subtitle: "ENGINE CONFIGURATION")
-                    FieldShell("Binary path", icon: "gearshape") { TextField("rclone executable", text: $m.binary).textFieldStyle(.plain); Button("Choose") { let p = NSOpenPanel(); p.canChooseDirectories = false; if p.runModal() == .OK, let u = p.url { m.binary = u.path } }.buttonStyle(RelayButton()) }.disabled(m.running)
+                    FieldShell("Binary path", icon: "gearshape") { TextField("rclone executable", text: $m.binary).textFieldStyle(.plain); Button("Choose") { let p = NSOpenPanel(); p.canChooseDirectories = false; if p.runModal() == .OK, let u = p.url { m.binary = u.path } }.relayButton() }.disabled(m.running)
                     Text("Existing rclone configuration is used. The terminal interface and its files are not modified.").font(.caption).foregroundStyle(.secondary)
                 }
             }
             Surface {
                 VStack(alignment: .leading, spacing: 13) {
-                    HStack { heading("Connected storage", icon: "cloud", subtitle: "\(m.remotes.count) REMOTES"); Spacer(); Button { m.refresh() } label: { Label("Refresh", systemImage: "arrow.clockwise") }.buttonStyle(RelayButton()) }
+                    HStack { heading("Connected storage", icon: "cloud", subtitle: "\(m.remotes.count) REMOTES"); Spacer(); Button { m.refresh() } label: { Label("Refresh", systemImage: "arrow.clockwise") }.relayButton() }
                     if m.remotes.isEmpty { emptyState("No remotes listed", icon: "cloud", detail: "Refresh after configuring rclone.") }
                     ForEach(m.remotes, id: \.self) { r in HStack { Image(systemName: "cloud").foregroundStyle(blue); Text(r).font(.system(size: 13, weight: .medium)); Spacer() }.padding(10).background(Color.primary.opacity(0.035), in: RoundedRectangle(cornerRadius: 9)) }
                 }

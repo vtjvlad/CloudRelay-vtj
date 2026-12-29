@@ -2,11 +2,6 @@ import SwiftUI
 import AppKit
 import Charts
 
-private let iris = Color(nsColor: NSColor(name: nil) { appearance in
-    appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-        ? NSColor(srgbRed: 0.71, green: 0.72, blue: 1, alpha: 1)
-        : NSColor(srgbRed: 0.31, green: 0.30, blue: 0.72, alpha: 1)
-})
 private let aqua = Color(red: 0.08, green: 0.65, blue: 0.67)
 private let blue = Color(red: 0.23, green: 0.48, blue: 0.94)
 
@@ -20,6 +15,7 @@ private struct Surface<Content: View>: View {
     }
 }
 private struct FieldShell<Content: View>: View {
+    @Environment(\.relayAppearance) private var appearance
     let icon: String
     let title: String
     let content: Content
@@ -28,7 +24,7 @@ private struct FieldShell<Content: View>: View {
         VStack(alignment: .leading, spacing: 7) {
             Text(title.uppercased()).font(.system(size: 10, weight: .semibold)).tracking(1.1).foregroundStyle(.secondary)
             HStack(spacing: 10) {
-                Image(systemName: icon).foregroundStyle(iris).frame(width: 19)
+                Image(systemName: icon).foregroundStyle(appearance.accentInk).frame(width: 19)
                 content
             }.padding(10).relayRecess(radius: 13)
         }
@@ -37,7 +33,7 @@ private struct FieldShell<Content: View>: View {
 private struct Meter: View {
     let fraction: Double
     var height: CGFloat = 8
-    var tint: Color = iris
+    var tint: Color
     var body: some View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
@@ -57,12 +53,31 @@ private struct Meter: View {
     @State private var confirmStart = false
     @State private var confirmQueue = false
     @State private var showsSidebar = true
+    @State private var windowWidth: CGFloat = 1180
+    @GestureState private var sidebarDrag: CGFloat = 0
+    @AppStorage("appearance.sidebarWidth") private var preferredSidebarWidth = 200.0
+    @AppStorage("appearance.preset") private var preset: AppearancePreset = .liquid
+    @AppStorage("appearance.accent") private var accentCode = AppearancePreset.liquid.accent
+    @AppStorage("appearance.transparency") private var transparency = AppearancePreset.liquid.transparency
+
+    private let minimumDetailWidth: CGFloat = 730
+    private let minimumSidebarWidth: CGFloat = 180
+    private var maximumSidebarWidth: CGFloat { max(minimumSidebarWidth, min(360, windowWidth - minimumDetailWidth)) }
+    private var sidebarWidth: CGFloat { clampedSidebarWidth(preferredSidebarWidth) }
+    private var appearance: RelayAppearance {
+        RelayAppearance(preset: preset, accentCode: accentCode, transparency: transparency)
+    }
+    private var iris: Color { appearance.accentInk }
+
+    private func clampedSidebarWidth(_ width: CGFloat) -> CGFloat {
+        min(maximumSidebarWidth, max(minimumSidebarWidth, width))
+    }
     private let pages: [(name: String, icon: String)] = [("Transfer", "arrow.left.arrow.right"), ("Queue", "square.stack"), ("Explorer", "folder"), ("Logs", "doc.text"), ("Settings", "gearshape")]
     private var fraction: Double { min(1, max(0, Double(m.stats.bytes ?? 0) / Double(max(1, m.stats.totalBytes ?? 0)))) }
     private var validPaths: Bool { !m.source.isEmpty && !m.destination.isEmpty && m.source != m.destination }
     private var stateColor: Color { m.paused ? .orange : (m.running || m.status == "Completed" ? aqua : (m.status.hasPrefix("Failed") ? .red : .secondary)) }
     private var currentTitle: String { switch section { case "Queue": return "Transfer queue"; case "Explorer": return "Cloud explorer"; case "Logs": return "Activity log"; case "Settings": return "Settings"; default: return "Transfer overview" } }
-    private var subtitle: String { switch section { case "Queue": return "Organize and run your next transfers."; case "Explorer": return "Browse your connected storage."; case "Logs": return "Inspect the output of the rclone engine."; case "Settings": return "Configure your connection to rclone."; default: return "Move data between your Mac, clouds and servers." } }
+    private var subtitle: String { switch section { case "Queue": return "Organize and run your next transfers."; case "Explorer": return "Browse your connected storage."; case "Logs": return "Inspect the output of the rclone engine."; case "Settings": return "Appearance and rclone configuration."; default: return "Move data between your Mac, clouds and servers." } }
 
     var body: some View {
         HStack(spacing: 0) {
@@ -70,11 +85,15 @@ private struct Meter: View {
                 sidebar
                     .relayPane(radius: 22)
                     .padding(8)
-                    .frame(width: 200)
+                    .frame(width: clampedSidebarWidth(sidebarWidth + sidebarDrag))
+                    .overlay(alignment: .trailing) { sidebarResizeHandle }
             }
             detail
         }
+        .frame(minWidth: minimumDetailWidth + (showsSidebar ? minimumSidebarWidth : 0))
+        .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { windowWidth = $0 }
         .background { RelayBackdrop().ignoresSafeArea() }
+        .environment(\.relayAppearance, appearance)
         .toolbarBackground(.hidden, for: .windowToolbar)
         .toolbar {
             ToolbarItem(placement: .navigation) {
@@ -102,6 +121,32 @@ private struct Meter: View {
         .alert("Run queued job?", isPresented: $confirmQueue) { Button("Run") { m.next() }; Button("Cancel", role: .cancel) {} }
     }
 
+    private var sidebarResizeHandle: some View {
+        Color.clear
+            .frame(width: 10)
+            .frame(maxHeight: .infinity)
+            .contentShape(Rectangle())
+            .overlay { SidebarResizeCursor() }
+            .offset(x: 4)
+            .gesture(
+                DragGesture(minimumDistance: 1, coordinateSpace: .global)
+                    .updating($sidebarDrag) { drag, translation, _ in translation = drag.translation.width }
+                    .onEnded { drag in
+                        preferredSidebarWidth = clampedSidebarWidth(sidebarWidth + drag.translation.width)
+                    }
+            )
+            .accessibilityElement()
+            .accessibilityLabel("Sidebar width")
+            .accessibilityValue("\(Int(sidebarWidth)) points")
+            .accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment: preferredSidebarWidth = clampedSidebarWidth(sidebarWidth + 10)
+                case .decrement: preferredSidebarWidth = clampedSidebarWidth(sidebarWidth - 10)
+                @unknown default: break
+                }
+            }
+    }
+
     private var detail: some View {
         VStack(spacing: 0) {
             if section == "Explorer" {
@@ -126,14 +171,14 @@ private struct Meter: View {
                 }
             }
         }
-        .frame(minWidth: 730, minHeight: 600)
+        .frame(maxWidth: .infinity, minHeight: 600, maxHeight: .infinity)
     }
 
     private var sidebar: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 11) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 12).fill(LinearGradient(colors: [relayAccent, blue], startPoint: .topLeading, endPoint: .bottomTrailing)).frame(width: 42, height: 42)
+                    RoundedRectangle(cornerRadius: 12).fill(LinearGradient(colors: [appearance.accent, blue], startPoint: .topLeading, endPoint: .bottomTrailing)).frame(width: 42, height: 42)
                     Image(systemName: "cloud.fill").font(.system(size: 21, weight: .semibold)).foregroundStyle(.white)
                 }
                 Text("CloudRelay").font(.headline)
@@ -234,7 +279,7 @@ private struct Meter: View {
                     Spacer()
                     VStack(alignment: .trailing, spacing: 4) { Text(volume(m.stats.bytes ?? 0)).font(.title2.monospacedDigit().weight(.semibold)); Text("of \(volume(m.stats.totalBytes ?? 0))").font(.caption).foregroundStyle(.secondary) }
                 }
-                Meter(fraction: fraction, height: 10)
+                Meter(fraction: fraction, height: 10, tint: iris)
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 10)], spacing: 10) {
                     metric("Speed", rate(m.stats.speed ?? 0), "speedometer", aqua)
                     metric("Remaining", duration(m.stats.eta), "clock", iris)
@@ -336,8 +381,55 @@ private struct Meter: View {
             }
         }
     }
+    private var appearanceSettings: some View {
+        Surface {
+            VStack(alignment: .leading, spacing: 15) {
+                Label("Appearance", systemImage: "paintpalette").font(.headline)
+                Picker("Preset", selection: Binding(
+                    get: { preset },
+                    set: { choice in
+                        preset = choice
+                        accentCode = choice.accent
+                        transparency = choice.transparency
+                    }
+                )) {
+                    ForEach(AppearancePreset.allCases) { choice in
+                        Text(choice.rawValue).tag(choice)
+                    }
+                }
+                .fixedSize()
+                ColorPicker("Accent color", selection: Binding(
+                    get: { appearance.accent },
+                    set: { color in
+                        if let code = RelayAppearance.code(for: color) { accentCode = code }
+                    }
+                ), supportsOpacity: false)
+                HStack(spacing: 12) {
+                    Text("Surface transparency")
+                    Slider(value: $transparency, in: 0...1)
+                        .labelsHidden()
+                        .frame(maxWidth: 260)
+                        .accessibilityLabel("Surface transparency")
+                        .accessibilityValue(transparency.formatted(.percent.precision(.fractionLength(0))))
+                    Text(transparency.formatted(.percent.precision(.fractionLength(0))))
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                        .frame(width: 46, alignment: .trailing)
+                        .accessibilityHidden(true)
+                }
+                Button("Reset appearance") {
+                    preset = .liquid
+                    accentCode = preset.accent
+                    transparency = preset.transparency
+                }
+                .relayButton()
+            }
+        }
+    }
+
     private var settingsView: some View {
         VStack(spacing: 18) {
+            appearanceSettings
             Surface {
                 VStack(alignment: .leading, spacing: 15) {
                     heading("rclone executable", icon: "terminal", subtitle: "ENGINE CONFIGURATION")

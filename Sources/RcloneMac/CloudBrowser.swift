@@ -2,6 +2,7 @@ import SwiftUI
 import QuickLook
 
 @MainActor struct CloudBrowser: View {
+    @Environment(\.relayAppearance) private var appearance
     @ObservedObject var m: Model
     @ObservedObject var browser: ExplorerState
     let onTransfer: () -> Void
@@ -210,7 +211,7 @@ import QuickLook
         let active = folder == path || (path.hasSuffix(":") && folder.hasPrefix(path))
         return Button { go(path) } label: {
             HStack(spacing: 8) {
-                Image(systemName: icon).foregroundStyle(Color.accentColor).frame(width: 18)
+                Image(systemName: icon).foregroundStyle(appearance.accentInk).frame(width: 18)
                 Text(title).lineLimit(1).truncationMode(.middle)
             }.padding(7).frame(maxWidth: .infinity, alignment: .leading)
                 .background(active ? Color.primary.opacity(0.09) : Color.clear, in: RoundedRectangle(cornerRadius: 6))
@@ -345,7 +346,7 @@ import QuickLook
                 }.padding(.horizontal, 12).frame(height: 36)
             }
         }
-        .background(active ? Color.accentColor.opacity(0.23) :
+        .background(active ? appearance.accentInk.opacity(0.23) :
                         (!tiles && index % 2 == 1 ? Color.primary.opacity(0.035) : .clear),
                     in: RoundedRectangle(cornerRadius: 6))
         .overlay {

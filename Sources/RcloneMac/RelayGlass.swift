@@ -1,8 +1,7 @@
 import SwiftUI
 
-let relayAccent = Color(red: 0.32, green: 0.32, blue: 0.79)
-
 private struct RelaySurface<S: InsettableShape>: ViewModifier {
+    @Environment(\.relayAppearance) private var appearance
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     let shape: S
@@ -30,7 +29,10 @@ private struct RelaySurface<S: InsettableShape>: ViewModifier {
             if #available(macOS 26, *) {
                 content
                     .background(wash, in: shape)
-                    .glassEffect(.clear.interactive(interactive), in: shape)
+                    .glassEffect(
+                        (appearance.preset == .frosted ? Glass.regular : .clear).interactive(interactive),
+                        in: shape
+                    )
             } else {
                 content
                     .background(wash, in: shape)
@@ -43,10 +45,12 @@ private struct RelaySurface<S: InsettableShape>: ViewModifier {
 
     private var wash: LinearGradient {
         let dark = scheme == .dark
+        let density = appearance.surfaceDensity
+        let base = dark ? Color(red: 0.024, green: 0.041, blue: 0.10) : .white
         return LinearGradient(
             colors: [
-                tint ?? .white.opacity(dark ? 0.11 : 0.64),
-                dark ? Color(red: 0.024, green: 0.041, blue: 0.10).opacity(0.37) : .white.opacity(0.26)
+                (tint ?? .white.opacity(dark ? 0.20 : 0.88)).opacity(density),
+                base.opacity((dark ? 0.72 : 0.53) * density)
             ],
             startPoint: .topLeading,
             endPoint: .bottomTrailing
@@ -91,24 +95,34 @@ extension View {
             }
     }
 
-    @ViewBuilder
     func relayButton(prominent: Bool = false, danger: Bool = false) -> some View {
+        modifier(RelayButton(prominent: prominent, danger: danger))
+    }
+}
+
+private struct RelayButton: ViewModifier {
+    @Environment(\.relayAppearance) private var appearance
+    var prominent: Bool
+    var danger: Bool
+
+    func body(content: Content) -> some View {
         let shape: ButtonBorderShape = {
             if #available(macOS 14, *) { return .capsule }
             return .automatic
         }()
 
         if prominent || danger {
-            buttonStyle(.borderedProminent)
+            content.buttonStyle(.borderedProminent)
                 .buttonBorderShape(shape)
-                .tint(danger ? Color(red: 0.72, green: 0.18, blue: 0.28) : relayAccent)
+                .tint(danger ? Color(red: 0.72, green: 0.18, blue: 0.28) : appearance.accent)
         } else {
-            buttonStyle(.bordered).buttonBorderShape(shape)
+            content.buttonStyle(.bordered).buttonBorderShape(shape)
         }
     }
 }
 
 struct RelayBackdrop: View {
+    @Environment(\.relayAppearance) private var appearance
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
@@ -116,12 +130,29 @@ struct RelayBackdrop: View {
         Group {
             if reduceTransparency {
                 Color(nsColor: .windowBackgroundColor)
-            } else {
+            } else if appearance.preset == .ribbon {
                 artwork
+            } else {
+                glassBackdrop
             }
         }
         .accessibilityHidden(true)
         .allowsHitTesting(false)
+    }
+
+    private var glassBackdrop: some View {
+        let frosted = appearance.preset == .frosted
+        let dark = scheme == .dark
+        return ZStack {
+            WindowBlur(frosted: frosted)
+            let tint = dark ? Color(red: 0.04, green: 0.08, blue: 0.19) : .white
+            tint.opacity(frosted ? 0.36 : 0.24)
+            artwork.opacity(frosted ? 0.20 : 0.34)
+            if #available(macOS 26, *) {
+                Color.clear
+                    .glassEffect(.clear, in: RoundedRectangle(cornerRadius: 26))
+            }
+        }
     }
 
     private var artwork: some View {

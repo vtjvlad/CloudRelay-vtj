@@ -56,6 +56,7 @@ private struct Meter: View {
     @State private var confirmStop = false
     @State private var confirmStart = false
     @State private var confirmQueue = false
+    @State private var showsSidebar = true
     private let pages: [(name: String, icon: String)] = [("Transfer", "arrow.left.arrow.right"), ("Queue", "square.stack"), ("Explorer", "folder"), ("Logs", "doc.text"), ("Settings", "gearshape")]
     private var fraction: Double { min(1, max(0, Double(m.stats.bytes ?? 0) / Double(max(1, m.stats.totalBytes ?? 0)))) }
     private var validPaths: Bool { !m.source.isEmpty && !m.destination.isEmpty && m.source != m.destination }
@@ -64,34 +65,26 @@ private struct Meter: View {
     private var subtitle: String { switch section { case "Queue": return "Organize and run your next transfers."; case "Explorer": return "Browse your connected storage."; case "Logs": return "Inspect the output of the rclone engine."; case "Settings": return "Configure your connection to rclone."; default: return "Move data between your Mac, clouds and servers." } }
 
     var body: some View {
-        NavigationSplitView {
-            sidebar.navigationSplitViewColumnWidth(min: 190, ideal: 210, max: 250)
-        } detail: {
-            VStack(spacing: 0) {
-                if section == "Explorer" {
-                    CloudBrowser(m: m, browser: explorer) { section = "Transfer" }
-                } else {
-                    header.padding(.horizontal, 28).padding(.top, 22).padding(.bottom, 12)
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 18) {
-                            switch section {
-                            case "Queue": queueView
-                            case "Logs": logView
-                            case "Settings": settingsView
-                            default: transferView
-                            }
-                        }
-                        .frame(maxWidth: 1120)
-                        .padding(.horizontal, 28).padding(.vertical, 12)
-                        .frame(maxWidth: .infinity)
-                    }
-                    .safeAreaInset(edge: .bottom, spacing: 0) {
-                        if section == "Transfer" { commandBar }
-                    }
-                }
+        HStack(spacing: 0) {
+            if showsSidebar {
+                sidebar
+                    .relayPane(radius: 22)
+                    .padding(8)
+                    .frame(width: 200)
             }
-            .background { RelayBackdrop() }
-            .frame(minWidth: 730, minHeight: 600)
+            detail
+        }
+        .background { RelayBackdrop().ignoresSafeArea() }
+        .toolbarBackground(.hidden, for: .windowToolbar)
+        .toolbar {
+            ToolbarItem(placement: .navigation) {
+                Button {
+                    showsSidebar.toggle()
+                } label: {
+                    Label(showsSidebar ? "Hide Sidebar" : "Show Sidebar", systemImage: "sidebar.left")
+                }
+                .keyboardShortcut("s", modifiers: [.control, .command])
+            }
         }
         .tint(iris)
         .onAppear { m.refresh() }
@@ -108,6 +101,34 @@ private struct Meter: View {
         .alert("Destructive operation: \(m.operation)", isPresented: $confirmStart) { Button("Proceed", role: .destructive) { m.start() }; Button("Cancel", role: .cancel) {} } message: { Text("Sync can delete destination files. Move can delete source files. Verify both paths or use Dry run first.") }
         .alert("Run queued job?", isPresented: $confirmQueue) { Button("Run") { m.next() }; Button("Cancel", role: .cancel) {} }
     }
+
+    private var detail: some View {
+        VStack(spacing: 0) {
+            if section == "Explorer" {
+                CloudBrowser(m: m, browser: explorer) { section = "Transfer" }
+            } else {
+                header.padding(.horizontal, 28).padding(.top, 22).padding(.bottom, 12)
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 18) {
+                        switch section {
+                        case "Queue": queueView
+                        case "Logs": logView
+                        case "Settings": settingsView
+                        default: transferView
+                        }
+                    }
+                    .frame(maxWidth: 1120)
+                    .padding(.horizontal, 28).padding(.vertical, 12)
+                    .frame(maxWidth: .infinity)
+                }
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    if section == "Transfer" { commandBar }
+                }
+            }
+        }
+        .frame(minWidth: 730, minHeight: 600)
+    }
+
     private var sidebar: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 11) {
@@ -138,9 +159,6 @@ private struct Meter: View {
             }.padding(13).frame(maxWidth: .infinity, alignment: .leading).relayPane(radius: 17).padding(12)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background {
-            LinearGradient(colors: [iris.opacity(0.10), .clear], startPoint: .top, endPoint: .center)
-        }
     }
     private var header: some View {
         HStack(alignment: .center) {

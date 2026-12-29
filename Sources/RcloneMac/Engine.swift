@@ -23,6 +23,8 @@ struct CloudEntry: Decodable, Identifiable { var ModTime: String?; var MimeType:
     @Published var dryRun = false
     @Published var extraFlags = ""
     @Published var excludes = ""
+    @Published var sourceExclusions: [TransferSource: Set<SourceExclusion>] = [:]
+    var transferSource: TransferSource { TransferSource(path: source, io: connection) }
     @Published var operation = "copy"; @Published var queue: [QueueJob] = []; @Published var autoQueue = true
     @Published var host = ""; @Published var paused = false; @Published var limit = "off"
     var connection: ExplorerIO { ExplorerIO(binary: binary, host: host) }

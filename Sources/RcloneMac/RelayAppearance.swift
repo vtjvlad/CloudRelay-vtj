@@ -154,27 +154,57 @@ struct WindowBlur: NSViewRepresentable {
     final class BackdropView: NSVisualEffectView {
         private var originalBackground: NSColor?
         private var originalOpacity = true
-        private var maskStrength: Double?
+        private var originalCornerRadius: CGFloat = 0
+        private var originalCornerCurve: CALayerCornerCurve = .circular
+        private var originallyClipped = false
+        private weak var contentLayer: CALayer?
+        private var blurStrength = 0.0
+        private var maskSize: CGSize = .zero
+        private var appliedStrength: Double?
+        private var appliedRadius: CGFloat?
 
         func setBlurMask(strength: Double) {
-            guard maskStrength != strength else { return }
-            maskStrength = strength
-            let radius = BackdropSettings.cornerRadius
-            let size = radius * 2 + 2
-            let image = NSImage(size: NSSize(width: size, height: size), flipped: false) { rect in
+            blurStrength = strength
+            updateCornerMask()
+        }
+
+        override func layout() {
+            super.layout()
+            updateCornerMask()
+        }
+
+        private func updateCornerMask() {
+            let radius = window?.styleMask.contains(.fullScreen) == true ? 0 : BackdropSettings.cornerRadius
+            if let contentLayer, contentLayer.cornerRadius != radius {
+                contentLayer.cornerRadius = radius
+                window?.invalidateShadow()
+            }
+
+            let size = bounds.size
+            guard size.width > 0, size.height > 0,
+                  size != maskSize || blurStrength != appliedStrength || radius != appliedRadius else { return }
+            maskSize = size
+            appliedStrength = blurStrength
+            appliedRadius = radius
+            let strength = blurStrength
+            maskImage = NSImage(size: size, flipped: false) { rect in
                 NSColor.white.withAlphaComponent(strength).setFill()
-                NSBezierPath(roundedRect: rect.insetBy(dx: 0.5, dy: 0.5), xRadius: radius, yRadius: radius).fill()
+                NSBezierPath(roundedRect: rect, xRadius: radius, yRadius: radius).fill()
                 return true
             }
-            image.capInsets = NSEdgeInsets(top: radius, left: radius, bottom: radius, right: radius)
-            image.resizingMode = .stretch
-            maskImage = image
         }
 
         override func viewWillMove(toWindow newWindow: NSWindow?) {
             if let window, window !== newWindow {
+                if let contentLayer {
+                    contentLayer.cornerRadius = originalCornerRadius
+                    contentLayer.cornerCurve = originalCornerCurve
+                    contentLayer.masksToBounds = originallyClipped
+                }
+                contentLayer = nil
                 window.backgroundColor = originalBackground
                 window.isOpaque = originalOpacity
+                window.invalidateShadow()
             }
             super.viewWillMove(toWindow: newWindow)
         }
@@ -186,6 +216,18 @@ struct WindowBlur: NSViewRepresentable {
             originalOpacity = window.isOpaque
             window.isOpaque = false
             window.backgroundColor = .clear
+
+            let content = window.contentView
+            content?.wantsLayer = true
+            if let layer = content?.layer {
+                originalCornerRadius = layer.cornerRadius
+                originalCornerCurve = layer.cornerCurve
+                originallyClipped = layer.masksToBounds
+                contentLayer = layer
+                layer.cornerCurve = .circular
+                layer.masksToBounds = true
+            }
+            updateCornerMask()
         }
 
         override func hitTest(_ point: NSPoint) -> NSView? { nil }

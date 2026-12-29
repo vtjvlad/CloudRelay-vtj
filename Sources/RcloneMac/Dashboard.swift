@@ -111,16 +111,21 @@ private struct Meter: View {
         .background { RelayBackdrop().ignoresSafeArea() }
         .environment(\.relayAppearance, appearance)
         .toolbarBackground(.hidden, for: .windowToolbar)
-        .toolbar {
-            ToolbarItem(placement: .navigation) {
-                Button {
-                    showsSidebar.toggle()
-                } label: {
-                    Label(showsSidebar ? "Hide Sidebar" : "Show Sidebar", systemImage: "sidebar.left")
+        .toolbar(id: "local.cloudrelay.toolbar") {
+            ToolbarItem(id: RelayCommand.sidebar.id, placement: .navigation) {
+                commandButton(.sidebar)
+                    .keyboardShortcut("s", modifiers: [.control, .command])
+            }
+            .customizationBehavior(.reorderable)
+
+            ForEach(RelayCommand.allCases.filter { $0 != .sidebar }) { command in
+                ToolbarItem(id: command.id) {
+                    commandButton(command)
                 }
-                .keyboardShortcut("s", modifiers: [.control, .command])
+                .defaultCustomization(command.toolbarVisibility)
             }
         }
+        .touchBar(touchBar)
         .tint(iris)
         .onAppear { m.refresh() }
         .onChange(of: m.connection) { _ in
@@ -135,6 +140,86 @@ private struct Meter: View {
         .alert("Stop this transfer?", isPresented: $confirmStop) { Button("Stop", role: .destructive) { m.stop() }; Button("Cancel", role: .cancel) {} }
         .alert("Destructive operation: \(m.operation)", isPresented: $confirmStart) { Button("Proceed", role: .destructive) { m.start() }; Button("Cancel", role: .cancel) {} } message: { Text("Sync can delete destination files. Move can delete source files. Verify both paths or use Dry run first.") }
         .alert("Run queued job?", isPresented: $confirmQueue) { Button("Run") { m.next() }; Button("Cancel", role: .cancel) {} }
+    }
+
+    private var touchBar: TouchBar<some View> {
+        TouchBar(id: "local.cloudrelay.touchbar") {
+            touchBarButton(.explorer)
+            touchBarButton(.queue)
+            touchBarButton(.start)
+            touchBarButton(.pause)
+            touchBarButton(.stop)
+            touchBarButton(.sidebar)
+            touchBarButton(.transfer)
+            touchBarButton(.logs)
+            touchBarButton(.settings)
+            touchBarButton(.refreshConnections)
+            touchBarButton(.enqueue)
+            touchBarButton(.runNext)
+        }
+    }
+
+    private func touchBarButton(_ command: RelayCommand) -> some View {
+        commandButton(command)
+            .touchBarItemPresence(command.touchBarPresence)
+            .touchBarCustomizationLabel(Text(command.title))
+    }
+
+    private func commandButton(_ command: RelayCommand) -> some View {
+        let title: String
+        let symbol: String
+        switch command {
+        case .sidebar:
+            title = showsSidebar ? "Hide Sidebar" : "Show Sidebar"
+            symbol = command.symbol
+        case .start:
+            title = m.dryRun ? "Dry run" : "Start \(m.operation)"
+            symbol = command.symbol
+        case .pause:
+            title = m.paused ? "Resume" : "Pause"
+            symbol = m.paused ? "play.fill" : command.symbol
+        case .runNext:
+            title = "Run next"
+            symbol = command.symbol
+        default:
+            title = command.title
+            symbol = command.symbol
+        }
+
+        return Button {
+            perform(command)
+        } label: {
+            Label(title, systemImage: symbol)
+        }
+        .disabled(!canPerform(command))
+        .help(title)
+    }
+
+    private func canPerform(_ command: RelayCommand) -> Bool {
+        switch command {
+        case .start: return !m.running && validPaths
+        case .pause: return m.running && m.host.isEmpty
+        case .stop: return m.running
+        case .enqueue: return !m.running && validPaths && (m.operation == "copy" || m.dryRun)
+        case .runNext: return !m.running && !m.queue.isEmpty
+        default: return true
+        }
+    }
+
+    private func perform(_ command: RelayCommand) {
+        guard canPerform(command) else { return }
+        switch command {
+        case .sidebar: showsSidebar.toggle()
+        case .transfer, .explorer, .queue, .logs, .settings: section = command.title
+        case .refreshConnections: m.refresh()
+        case .enqueue: m.enqueue()
+        case .start:
+            if m.operation == "copy" || m.dryRun { m.start() }
+            else { confirmStart = true }
+        case .pause: m.togglePause()
+        case .stop: confirmStop = true
+        case .runNext: confirmQueue = true
+        }
     }
 
     private var sidebarResizeHandle: some View {
@@ -337,31 +422,11 @@ private struct Meter: View {
     }
     private var commandBar: some View {
         HStack(spacing: 12) {
-            Button { m.enqueue() } label: {
-                Label("Add to queue", systemImage: "plus.rectangle.on.rectangle")
-            }
-            .disabled(m.running || !validPaths || (m.operation != "copy" && !m.dryRun))
-
+            commandButton(.enqueue)
             Divider().frame(height: 18).padding(.horizontal, 2)
-
-            Button { m.togglePause() } label: {
-                Label(m.paused ? "Resume" : "Pause", systemImage: m.paused ? "play.fill" : "pause.fill")
-            }
-            .disabled(!m.running || !m.host.isEmpty)
-
-            Button { confirmStop = true } label: {
-                Label("Stop", systemImage: "stop.fill")
-            }
-            .disabled(!m.running)
-
-            Button {
-                if m.operation == "copy" || m.dryRun { m.start() }
-                else { confirmStart = true }
-            } label: {
-                Label(m.dryRun ? "Dry run" : "Start \(m.operation)", systemImage: "play.fill")
-            }
-            .relayButton(prominent: true)
-            .disabled(m.running || !validPaths)
+            commandButton(.pause)
+            commandButton(.stop)
+            commandButton(.start).relayButton(prominent: true)
         }
         .buttonStyle(.borderless)
         .controlSize(.large)
@@ -375,7 +440,7 @@ private struct Meter: View {
     private var queueView: some View {
         Surface {
             VStack(alignment: .leading, spacing: 15) {
-                HStack { heading("Upcoming jobs", icon: "square.stack", subtitle: "\(m.queue.count) WAITING"); Spacer(); Button { confirmQueue = true } label: { Label("Run next", systemImage: "play.fill") }.relayButton(prominent: true).disabled(m.running || m.queue.isEmpty) }
+                HStack { heading("Upcoming jobs", icon: "square.stack", subtitle: "\(m.queue.count) WAITING"); Spacer(); commandButton(.runNext).relayButton(prominent: true) }
                 Toggle("Continue after success", isOn: $m.autoQueue)
                 if m.queue.isEmpty { emptyState("Queue is empty", icon: "square.stack", detail: "Add copy or dry-run jobs from the Transfer page.") }
                 ForEach(m.queue) { j in

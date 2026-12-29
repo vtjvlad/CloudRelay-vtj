@@ -147,7 +147,6 @@ struct RelayBackdrop: View {
                 }
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: BackdropSettings.cornerRadius, style: .circular))
         .accessibilityHidden(true)
         .allowsHitTesting(false)
     }

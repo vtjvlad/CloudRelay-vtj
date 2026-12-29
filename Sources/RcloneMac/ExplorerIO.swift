@@ -14,7 +14,7 @@ func validName(_ name: String) -> Bool {
     !name.isEmpty && name != "." && name != ".." && !name.contains("/") && !name.contains("\0")
 }
 
-struct ExplorerIO: Equatable {
+struct ExplorerIO: Hashable {
     let binary: String
     let host: String
 
@@ -74,6 +74,11 @@ struct ExplorerIO: Equatable {
     func readEntries(_ folder: String, recursive: Bool = false) async throws -> [CloudEntry] {
         let data = try await run(["lsjson"] + (recursive ? ["-R"] : []) + ["--", folder])
         return try JSONDecoder().decode([CloudEntry].self, from: data)
+    }
+
+    func inspect(_ path: String) async throws -> CloudEntry? {
+        let data = try await run(["lsjson", "--stat", "--", path])
+        return try JSONDecoder().decode(CloudEntry?.self, from: data)
     }
 
     func checkSource(_ entry: CloudEntry, in entries: [CloudEntry]) throws {

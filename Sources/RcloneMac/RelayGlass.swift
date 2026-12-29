@@ -1,3 +1,4 @@
+import CoreImage.CIFilterBuiltins
 import SwiftUI
 
 private struct RelaySurface<S: InsettableShape>: ViewModifier {
@@ -46,7 +47,7 @@ private struct RelaySurface<S: InsettableShape>: ViewModifier {
     private var wash: LinearGradient {
         let dark = scheme == .dark
         let density = appearance.surfaceDensity
-        let base = dark ? Color(red: 0.024, green: 0.041, blue: 0.10) : .white
+        let base = appearance.theme.baseColors(dark: dark)[1]
         return LinearGradient(
             colors: [
                 (tint ?? .white.opacity(dark ? 0.20 : 0.88)).opacity(density),
@@ -130,41 +131,111 @@ struct RelayBackdrop: View {
         Group {
             if reduceTransparency {
                 Color(nsColor: .windowBackgroundColor)
-            } else if appearance.preset == .ribbon {
-                artwork
             } else {
-                glassBackdrop
+                ZStack {
+                    WindowBlur(
+                        frosted: appearance.preset == .frosted,
+                        strength: appearance.backdrop.blur
+                    )
+                    FilteredBackdrop(
+                        theme: appearance.theme,
+                        dark: scheme == .dark,
+                        blur: appearance.backdrop.blur,
+                        refraction: appearance.backdrop.refraction
+                    )
+                    .opacity(1 - appearance.backdrop.transparency)
+                }
             }
         }
+        .clipShape(RoundedRectangle(cornerRadius: BackdropSettings.cornerRadius, style: .circular))
         .accessibilityHidden(true)
         .allowsHitTesting(false)
     }
+}
 
-    private var glassBackdrop: some View {
-        let frosted = appearance.preset == .frosted
-        let dark = scheme == .dark
-        return ZStack {
-            WindowBlur(frosted: frosted)
-            let tint = dark ? Color(red: 0.04, green: 0.08, blue: 0.19) : .white
-            tint.opacity(frosted ? 0.36 : 0.24)
-            artwork.opacity(frosted ? 0.20 : 0.34)
-            if #available(macOS 26, *) {
-                Color.clear
-                    .glassEffect(.clear, in: RoundedRectangle(cornerRadius: 26))
+private struct FilteredBackdrop: View {
+    let theme: AppearanceTheme
+    let dark: Bool
+    let blur: Double
+    let refraction: Double
+
+    @State private var source: CIImage?
+    @State private var sourceKey: SourceKey?
+    @State private var rendered: CGImage?
+
+    private static let context = CIContext(options: [.cacheIntermediates: false])
+
+    private struct SourceKey: Equatable {
+        let theme: AppearanceTheme
+        let dark: Bool
+        let size: CGSize
+    }
+
+    private struct RenderKey: Equatable {
+        let source: SourceKey
+        let blur: Double
+        let refraction: Double
+    }
+
+    var body: some View {
+        GeometryReader { geometry in
+            let size = geometry.size
+            let scale = min(1, 1400 / max(1, size.width, size.height))
+            let renderSize = CGSize(width: (size.width * scale).rounded(), height: (size.height * scale).rounded())
+            let key = RenderKey(source: SourceKey(theme: theme, dark: dark, size: renderSize), blur: blur, refraction: refraction)
+            Group {
+                if let rendered, blur > 0 || refraction > 0 {
+                    Image(decorative: rendered, scale: 1)
+                        .resizable()
+                } else {
+                    BackdropArtwork(theme: theme, dark: dark)
+                }
+            }
+            .task(id: key) {
+                render(key)
             }
         }
     }
 
-    private var artwork: some View {
-        let dark = scheme == .dark
-        return ZStack {
-            LinearGradient(
-                colors: dark
-                    ? [Color(red: 0.065, green: 0.11, blue: 0.22), Color(red: 0.05, green: 0.08, blue: 0.16)]
-                    : [Color(red: 0.87, green: 0.92, blue: 1), Color(red: 0.92, green: 0.95, blue: 0.99)],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
+    @MainActor private func render(_ key: RenderKey) {
+        guard key.blur > 0 || key.refraction > 0,
+              key.source.size.width > 0, key.source.size.height > 0 else { return }
+        if sourceKey != key.source {
+            let size = key.source.size
+            let renderer = ImageRenderer(content: BackdropArtwork(theme: key.source.theme, dark: key.source.dark)
+                .frame(width: size.width, height: size.height))
+            guard let image = renderer.cgImage else { return }
+            source = CIImage(cgImage: image)
+            sourceKey = key.source
+        }
+        guard let source else { return }
+        let extent = source.extent
+        var output = source.clampedToExtent()
+
+        if key.refraction > 0 {
+            let lens = CIFilter.bumpDistortion()
+            lens.inputImage = output
+            lens.center = CGPoint(x: extent.width * 0.77, y: extent.height * 0.57)
+            lens.radius = Float(min(extent.width, extent.height) * 0.55)
+            lens.scale = Float(key.refraction * 0.85)
+            output = lens.outputImage ?? output
+        }
+
+        if key.blur > 0 {
+            output = output.applyingGaussianBlur(sigma: key.blur * min(extent.width, extent.height) * 0.035)
+        }
+        rendered = Self.context.createCGImage(output, from: extent)
+    }
+}
+
+private struct BackdropArtwork: View {
+    let theme: AppearanceTheme
+    let dark: Bool
+
+    var body: some View {
+        let ribbonColors = theme.ribbonColors(dark: dark)
+        ZStack {
+            LinearGradient(colors: theme.baseColors(dark: dark), startPoint: .topLeading, endPoint: .bottomTrailing)
             Canvas { context, size in
                 let width = size.width
                 let height = size.height
@@ -185,9 +256,7 @@ struct RelayBackdrop: View {
                 )
                 fold.closeSubpath()
                 context.fill(fold, with: .linearGradient(
-                    Gradient(colors: dark
-                        ? [Color(red: 0.32, green: 0.29, blue: 0.68), Color(red: 0.14, green: 0.31, blue: 0.59), Color(red: 0.06, green: 0.43, blue: 0.49)]
-                        : [Color(red: 0.79, green: 0.74, blue: 1), Color(red: 0.67, green: 0.82, blue: 0.99), Color(red: 0.62, green: 0.91, blue: 0.93)]),
+                    Gradient(colors: ribbonColors),
                     startPoint: .zero,
                     endPoint: CGPoint(x: width, y: height)
                 ))
@@ -204,7 +273,7 @@ struct RelayBackdrop: View {
                 context.fill(lowerFold, with: .linearGradient(
                     Gradient(colors: [
                         .clear,
-                        Color(red: 0.23, green: 0.56, blue: 0.81).opacity(dark ? 0.30 : 0.22)
+                        ribbonColors[1].opacity(dark ? 0.38 : 0.30)
                     ]),
                     startPoint: CGPoint(x: width * 0.47, y: height * 0.67),
                     endPoint: CGPoint(x: 0, y: height)

@@ -16,6 +16,14 @@ enum AppearancePreset: String, CaseIterable, Identifiable {
         }
     }
 
+    var backdrop: BackdropSettings {
+        switch self {
+        case .liquid: BackdropSettings(transparency: 0.62, blur: 0.36, refraction: 0.48)
+        case .frosted: BackdropSettings(transparency: 0.43, blur: 0.80, refraction: 0.24)
+        case .ribbon: BackdropSettings(transparency: 0, blur: 0, refraction: 0)
+        }
+    }
+
     var accent: Int {
         switch self {
         case .liquid, .ribbon: 0x6968DF
@@ -24,37 +32,94 @@ enum AppearancePreset: String, CaseIterable, Identifiable {
     }
 }
 
+struct BackdropSettings: Equatable {
+    var transparency: Double
+    var blur: Double
+    var refraction: Double
+
+    static let cornerRadius: CGFloat = 26
+}
+
+enum AppearanceTheme: String, CaseIterable, Identifiable {
+    case ocean = "Ocean"
+    case aurora = "Aurora"
+    case ember = "Ember"
+    case graphite = "Graphite"
+
+    var id: Self { self }
+
+    func baseColors(dark: Bool) -> [Color] {
+        let codes: [Int]
+        switch self {
+        case .ocean: codes = dark ? [0x132545, 0x0C142B] : [0xDDEBFF, 0xEBF3FD]
+        case .aurora: codes = dark ? [0x142D31, 0x111D2D] : [0xDCF5F0, 0xEAE8FF]
+        case .ember: codes = dark ? [0x37212B, 0x211923] : [0xFDE6D4, 0xFDEEF1]
+        case .graphite: codes = dark ? [0x232932, 0x15191F] : [0xE3E7EA, 0xF2F3F5]
+        }
+        return codes.map { Color(nsColor: NSColor(relayRGB: $0)) }
+    }
+
+    func ribbonColors(dark: Bool) -> [Color] {
+        let codes: [Int]
+        switch self {
+        case .ocean: codes = dark ? [0x514AAE, 0x245698, 0x107882] : [0xC9BDFF, 0xABDBFC, 0x9EE8EA]
+        case .aurora: codes = dark ? [0x7254BA, 0x237F78, 0x4B966A] : [0xD8C5FF, 0xA1E1CB, 0xD1EEAD]
+        case .ember: codes = dark ? [0x9E465D, 0xA7513C, 0xB58043] : [0xFBB9C9, 0xFFC3A2, 0xF9DC9D]
+        case .graphite: codes = dark ? [0x545E6C, 0x3C4858, 0x687584] : [0xB9C3D1, 0xDBE0E8, 0xBCC8D1]
+        }
+        return codes.map { Color(nsColor: NSColor(relayRGB: $0)) }
+    }
+}
+
+private extension NSColor {
+    convenience init(relayRGB code: Int) {
+        self.init(
+            srgbRed: Double((code >> 16) & 0xff) / 255,
+            green: Double((code >> 8) & 0xff) / 255,
+            blue: Double(code & 0xff) / 255,
+            alpha: 1
+        )
+    }
+}
+
 struct RelayAppearance {
     var preset: AppearancePreset = .liquid
     var accentCode: Int = AppearancePreset.liquid.accent
     var transparency: Double = AppearancePreset.liquid.transparency
+    var backdrop = AppearancePreset.liquid.backdrop
+    var theme: AppearanceTheme = .ocean
+    var vividAccents = false
 
+    var accentWash: Double { vividAccents ? 0.27 : 0.11 }
     var surfaceDensity: Double { 1 - min(1, max(0, transparency)) * 0.82 }
 
     var accent: Color { Color(nsColor: accentColor) }
 
     var accentInk: Color {
         let base = accentColor
+        let vivid = vividAccents
         return Color(nsColor: NSColor(name: nil) { appearance in
             let dark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-            return base.blended(withFraction: dark ? 0.48 : 0.25, of: dark ? .white : .black) ?? base
+            let luminance = 0.21 * base.redComponent + 0.72 * base.greenComponent + 0.07 * base.blueComponent
+            let blend: CGFloat
+            if vivid {
+                blend = dark ? max(0, (0.56 - luminance) / (1 - luminance + 0.001))
+                    : max(0, (luminance - 0.41) / (luminance + 0.001))
+            } else {
+                blend = dark ? 0.48 : 0.25
+            }
+            return base.blended(withFraction: blend, of: dark ? .white : .black) ?? base
         })
     }
 
-    private var accentColor: NSColor {
-        NSColor(
-            srgbRed: Double((accentCode >> 16) & 0xff) / 255,
-            green: Double((accentCode >> 8) & 0xff) / 255,
-            blue: Double(accentCode & 0xff) / 255,
-            alpha: 1
-        )
-    }
+    private var accentColor: NSColor { NSColor(relayRGB: accentCode) }
 
     static func code(for color: Color) -> Int? {
         guard let rgb = NSColor(color).usingColorSpace(.sRGB) else { return nil }
-        let red = Int((rgb.redComponent * 255).rounded())
-        let green = Int((rgb.greenComponent * 255).rounded())
-        let blue = Int((rgb.blueComponent * 255).rounded())
+        func byte(_ component: CGFloat) -> Int { Int((min(1, max(0, component)) * 255).rounded()) }
+        let red = byte(rgb.redComponent)
+        let green = byte(rgb.greenComponent)
+        let blue = byte(rgb.blueComponent)
         return (red << 16) | (green << 8) | blue
     }
 }
@@ -72,6 +137,7 @@ extension EnvironmentValues {
 
 struct WindowBlur: NSViewRepresentable {
     let frosted: Bool
+    let strength: Double
 
     func makeNSView(context: Context) -> BackdropView {
         let view = BackdropView()
@@ -82,11 +148,28 @@ struct WindowBlur: NSViewRepresentable {
 
     func updateNSView(_ view: BackdropView, context: Context) {
         view.material = frosted ? .sidebar : .underWindowBackground
+        view.setBlurMask(strength: strength)
     }
 
     final class BackdropView: NSVisualEffectView {
         private var originalBackground: NSColor?
         private var originalOpacity = true
+        private var maskStrength: Double?
+
+        func setBlurMask(strength: Double) {
+            guard maskStrength != strength else { return }
+            maskStrength = strength
+            let radius = BackdropSettings.cornerRadius
+            let size = radius * 2 + 2
+            let image = NSImage(size: NSSize(width: size, height: size), flipped: false) { rect in
+                NSColor.white.withAlphaComponent(strength).setFill()
+                NSBezierPath(roundedRect: rect.insetBy(dx: 0.5, dy: 0.5), xRadius: radius, yRadius: radius).fill()
+                return true
+            }
+            image.capInsets = NSEdgeInsets(top: radius, left: radius, bottom: radius, right: radius)
+            image.resizingMode = .stretch
+            maskImage = image
+        }
 
         override func viewWillMove(toWindow newWindow: NSWindow?) {
             if let window, window !== newWindow {

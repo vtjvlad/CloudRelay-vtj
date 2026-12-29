@@ -59,13 +59,29 @@ private struct Meter: View {
     @AppStorage("appearance.preset") private var preset: AppearancePreset = .liquid
     @AppStorage("appearance.accent") private var accentCode = AppearancePreset.liquid.accent
     @AppStorage("appearance.transparency") private var transparency = AppearancePreset.liquid.transparency
+    @AppStorage("appearance.backgroundTransparency") private var backgroundTransparency: Double?
+    @AppStorage("appearance.backgroundBlur") private var backgroundBlur: Double?
+    @AppStorage("appearance.backgroundRefraction") private var backgroundRefraction: Double?
+    @AppStorage("appearance.theme") private var theme: AppearanceTheme = .ocean
+    @AppStorage("appearance.vividAccents") private var vividAccents = false
 
     private let minimumDetailWidth: CGFloat = 730
     private let minimumSidebarWidth: CGFloat = 180
     private var maximumSidebarWidth: CGFloat { max(minimumSidebarWidth, min(360, windowWidth - minimumDetailWidth)) }
     private var sidebarWidth: CGFloat { clampedSidebarWidth(preferredSidebarWidth) }
     private var appearance: RelayAppearance {
-        RelayAppearance(preset: preset, accentCode: accentCode, transparency: transparency)
+        RelayAppearance(
+            preset: preset,
+            accentCode: accentCode,
+            transparency: transparency,
+            backdrop: BackdropSettings(
+                transparency: backgroundTransparency ?? preset.backdrop.transparency,
+                blur: backgroundBlur ?? preset.backdrop.blur,
+                refraction: backgroundRefraction ?? preset.backdrop.refraction
+            ),
+            theme: theme,
+            vividAccents: vividAccents
+        )
     }
     private var iris: Color { appearance.accentInk }
 
@@ -192,7 +208,7 @@ private struct Meter: View {
                             Spacer(minLength: 0)
                             if page.name == "Queue" && !m.queue.isEmpty { Text("\(m.queue.count)").font(.caption2.monospacedDigit()).padding(5).background(iris.opacity(0.15), in: Capsule()) }
                         }.padding(.horizontal, 12).padding(.vertical, 10)
-                        .relayGlass(in: Capsule(), active: section == page.name, tint: iris.opacity(0.20), interactive: true)
+                        .relayGlass(in: Capsule(), active: section == page.name, tint: iris.opacity(0.20 + (vividAccents ? 0.27 : 0)), interactive: true)
                         .contentShape(Rectangle())
                     }.buttonStyle(.plain).accessibilityAddTraits(section == page.name ? .isSelected : [])
                 }
@@ -385,15 +401,15 @@ private struct Meter: View {
         Surface {
             VStack(alignment: .leading, spacing: 15) {
                 Label("Appearance", systemImage: "paintpalette").font(.headline)
-                Picker("Preset", selection: Binding(
-                    get: { preset },
-                    set: { choice in
-                        preset = choice
-                        accentCode = choice.accent
-                        transparency = choice.transparency
-                    }
-                )) {
+
+                Picker("Preset", selection: Binding(get: { preset }, set: applyPreset)) {
                     ForEach(AppearancePreset.allCases) { choice in
+                        Text(choice.rawValue).tag(choice)
+                    }
+                }
+                .fixedSize()
+                Picker("Theme", selection: $theme) {
+                    ForEach(AppearanceTheme.allCases) { choice in
                         Text(choice.rawValue).tag(choice)
                     }
                 }
@@ -404,26 +420,58 @@ private struct Meter: View {
                         if let code = RelayAppearance.code(for: color) { accentCode = code }
                     }
                 ), supportsOpacity: false)
-                HStack(spacing: 12) {
-                    Text("Surface transparency")
-                    Slider(value: $transparency, in: 0...1)
-                        .labelsHidden()
-                        .frame(maxWidth: 260)
-                        .accessibilityLabel("Surface transparency")
-                        .accessibilityValue(transparency.formatted(.percent.precision(.fractionLength(0))))
-                    Text(transparency.formatted(.percent.precision(.fractionLength(0))))
-                        .monospacedDigit()
-                        .foregroundStyle(.secondary)
-                        .frame(width: 46, alignment: .trailing)
-                        .accessibilityHidden(true)
-                }
+                Toggle("Vivid accents", isOn: $vividAccents)
+                appearanceSlider("Panel transparency", value: $transparency)
+
+                Divider()
+                Text("Window background").font(.subheadline.weight(.semibold))
+                appearanceSlider("Background transparency", value: backdropBinding($backgroundTransparency, \.transparency))
+                appearanceSlider("Background blur", value: backdropBinding($backgroundBlur, \.blur))
+                appearanceSlider("Background refraction", value: backdropBinding($backgroundRefraction, \.refraction))
+
                 Button("Reset appearance") {
-                    preset = .liquid
-                    accentCode = preset.accent
-                    transparency = preset.transparency
+                    applyPreset(.liquid)
+                    theme = .ocean
+                    vividAccents = false
                 }
                 .relayButton()
             }
+        }
+    }
+
+    private func applyPreset(_ choice: AppearancePreset) {
+        preset = choice
+        accentCode = choice.accent
+        transparency = choice.transparency
+        backgroundTransparency = nil
+        backgroundBlur = nil
+        backgroundRefraction = nil
+    }
+
+    private func backdropBinding(
+        _ preference: Binding<Double?>,
+        _ setting: KeyPath<BackdropSettings, Double>
+    ) -> Binding<Double> {
+        Binding(
+            get: { preference.wrappedValue ?? preset.backdrop[keyPath: setting] },
+            set: { preference.wrappedValue = $0 }
+        )
+    }
+
+    private func appearanceSlider(_ label: String, value: Binding<Double>) -> some View {
+        let percentage = value.wrappedValue.formatted(.percent.precision(.fractionLength(0)))
+        return HStack(spacing: 12) {
+            Text(label).frame(width: 176, alignment: .leading)
+            Slider(value: value, in: 0...1)
+                .labelsHidden()
+                .frame(maxWidth: 260)
+                .accessibilityLabel(label)
+                .accessibilityValue(percentage)
+            Text(percentage)
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
+                .frame(width: 46, alignment: .trailing)
+                .accessibilityHidden(true)
         }
     }
 
@@ -451,7 +499,7 @@ private struct Meter: View {
     }
     private func heading(_ title: String, icon: String, subtitle: String) -> some View {
         HStack(spacing: 11) {
-            Image(systemName: icon).font(.system(size: 15, weight: .semibold)).foregroundStyle(iris).frame(width: 35, height: 35).background(iris.opacity(0.11), in: RoundedRectangle(cornerRadius: 10))
+            Image(systemName: icon).font(.system(size: 15, weight: .semibold)).foregroundStyle(iris).frame(width: 35, height: 35).background(iris.opacity(appearance.accentWash), in: RoundedRectangle(cornerRadius: 10))
             VStack(alignment: .leading, spacing: 3) { Text(title).font(.system(size: 16, weight: .semibold)); Text(subtitle).font(.system(size: 9, weight: .medium)).tracking(0.9).foregroundStyle(.secondary) }
         }
     }
